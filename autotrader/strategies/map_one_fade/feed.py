@@ -45,6 +45,9 @@ class ResultFeed(Protocol):
     def poll(self, event_tickers: list[str]) -> tuple[list[MapOneResult], list[FeedProblem]]:
         """Map-one results for these events, stamped with when they were received."""
 
+    def describe(self) -> str:
+        """One line about current coverage, for the logs."""
+
 
 class KalshiLiveDataFeed:
     """Kalshi's milestone live data, keyed by the same competitor ids as its
@@ -57,6 +60,10 @@ class KalshiLiveDataFeed:
         self.clock = clock
         self._milestones: dict[str, tuple[datetime, dict | None, str | None]] = {}
         self._pending_since: dict[str, str] = {}
+
+    def describe(self) -> str:
+        found = [milestone for _, milestone, _ in self._milestones.values() if milestone]
+        return f"best_of_three={len(found)} in_time_window={len(self._watched(list(self._milestones)))}"
 
     def poll(self, event_tickers: list[str]) -> tuple[list[MapOneResult], list[FeedProblem]]:
         problems = self._refresh_milestones(event_tickers)

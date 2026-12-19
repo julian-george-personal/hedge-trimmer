@@ -178,9 +178,17 @@ _PAGE = """<!doctype html>
       <input type="number" step="1" name="lead_time_minutes" value="{lead_time_minutes}">
     </div>
   </div>
-  <p class="hint">Map-one fade uses only the bet size above, plus these. It places real orders only when this is set to
-  live <em>and</em> the armed switch is on.</p>
+  <p class="hint">Map-one fade uses only the bet size above, plus these. Background paper trading runs even while the
+  trader is stopped. Real orders need the strategy selected and started, "Live when armed", <em>and</em> the armed
+  switch.</p>
   <div class="row">
+    <div>
+      <label>Background paper trading</label>
+      <select name="map_fade_collect_paper">
+        <option value="on" {map_fade_collect_on}>On</option>
+        <option value="off" {map_fade_collect_off}>Off</option>
+      </select>
+    </div>
     <div>
       <label>Map-one fade orders</label>
       <select name="map_fade_live" onchange="if (this.value === 'on' && !confirm('Let map-one fade place REAL orders whenever the armed switch is on?')) this.value = 'off'">
@@ -547,6 +555,8 @@ def render_dashboard(
             f'<option value="{name}" {"selected" if config.strategy == name else ""}>{html.escape(label)}</option>'
             for name, label in STRATEGY_LABELS.items()
         ),
+        map_fade_collect_on="selected" if config.map_fade_collect_paper else "",
+        map_fade_collect_off="" if config.map_fade_collect_paper else "selected",
         map_fade_paper_selected="" if config.map_fade_live else "selected",
         map_fade_live_selected="selected" if config.map_fade_live else "",
         map_fade_min_spread_cents=config.map_fade_min_spread_cents,

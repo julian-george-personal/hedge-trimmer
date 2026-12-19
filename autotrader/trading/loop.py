@@ -1,11 +1,8 @@
 import logging
 import time
 
-from autotrader.clients.kalshi import KalshiClient
-from autotrader.clients.pandascore import PandaScoreClient
 from autotrader.storage.config import TradingConfig, load_config
 from autotrader.storage.state import Store
-from autotrader.strategies import build_strategies
 from autotrader.strategies.base import Strategy
 
 logger = logging.getLogger("autotrader.loop")
@@ -15,13 +12,17 @@ MONITOR_INTERVAL_SECONDS = 1
 
 
 class Runner:
-    def __init__(self, kalshi_client: KalshiClient, pandascore_client: PandaScoreClient, store: Store, series_ticker: str):
+    """One loop. Strategies that must not delay each other get their own
+    Runner, with their own clients, on their own thread."""
+
+    def __init__(self, store: Store, strategies: list[Strategy], log_summary: bool = False):
         self.store = store
-        self.strategies: list[Strategy] = build_strategies(kalshi_client, pandascore_client, store, series_ticker)
+        self.strategies = strategies
+        self.log_summary = log_summary
 
     def _discover(self, config: TradingConfig, run_scan: bool) -> None:
         for strategy in self.strategies:
-            if strategy.name != config.strategy:
+            if not strategy.wants_entries(config):
                 continue
             try:
                 strategy.discover(config, run_scan)
@@ -46,7 +47,7 @@ class Runner:
         a position is open; exits already log themselves in monitor.py."""
         config = load_config(self.store)
 
-        if run_scan:
+        if run_scan and self.log_summary:
             open_positions = self.store.list_open_positions()
             logger.info(
                 "tick: strategy=%s enabled=%s armed=%s side=%s open_positions=%d",

@@ -18,8 +18,22 @@ EVENTS_REFRESH_SECONDS = 30
 MAX_QUOTE_AGE_SECONDS = 3
 
 
+HEARTBEAT_SECONDS = 300
+
+
+def is_running(config: TradingConfig) -> bool:
+    """Selected on the dashboard and started."""
+    return config.enabled and config.strategy == MapOneFadeStrategy.name
+
+
 def is_live_mode(config: TradingConfig) -> bool:
-    return config.armed and config.map_fade_live
+    return is_running(config) and config.armed and config.map_fade_live
+
+
+def _keeps_trading(record: dict, config: TradingConfig) -> bool:
+    if record["mode"] == "live":
+        return is_live_mode(config)
+    return config.map_fade_collect_paper or is_running(config)
 
 
 class MapOneFadeStrategy:
@@ -36,11 +50,15 @@ class MapOneFadeStrategy:
         self._events_fetched_at: datetime | None = None
         self._polled_at: datetime | None = None
         self._known: set[str] | None = None
+        self._logged_at: datetime | None = None
         self._noted_gaps: set[tuple[str, str]] = set()
         # Records that can still change; None until loaded from the store.
         self._open: dict[str, dict] | None = None
 
     # -- discovery ---------------------------------------------------------
+
+    def wants_entries(self, config: TradingConfig) -> bool:
+        return config.strategy == self.name or config.map_fade_collect_paper
 
     def discover(self, config: TradingConfig, run_scan: bool) -> None:
         now = self.clock()
@@ -54,6 +72,18 @@ class MapOneFadeStrategy:
             self._note_gap(problem.event_ticker, problem.reason)
         for result in results:
             self._open_signal(result, config)
+        self._log_heartbeat(now, config)
+
+    def _log_heartbeat(self, now: datetime, config: TradingConfig) -> None:
+        """Shows in the logs that the strategy is alive between signals."""
+        if self._logged_at and (now - self._logged_at).total_seconds() < HEARTBEAT_SECONDS:
+            return
+        self._logged_at = now
+        logger.info(
+            "watching: mode=%s open_events=%d matches_recorded=%d open_records=%d %s",
+            "live" if is_live_mode(config) else "paper",
+            len(self._events), len(self._known), len(self._open), self.feed.describe(),
+        )
 
     def _refresh_events(self, now: datetime) -> None:
         if self._events_fetched_at and (now - self._events_fetched_at).total_seconds() < EVENTS_REFRESH_SECONDS:
@@ -66,6 +96,7 @@ class MapOneFadeStrategy:
         if (event_ticker, reason) not in self._noted_gaps:
             self.store.record_gap(self.name, event_ticker, reason, to_iso(self.clock()))
             self._noted_gaps.add((event_ticker, reason))
+            logger.info("missing data for %s: %s", event_ticker, reason)
 
     def _load(self) -> None:
         if self._open is not None:
@@ -108,15 +139,13 @@ class MapOneFadeStrategy:
 
     def manage(self, config: TradingConfig) -> None:
         self._load()
-        selected = config.enabled and config.strategy == self.name
         failed = False
         for event_ticker, record in list(self._open.items()):
             try:
                 if record["status"] == "pending":
-                    self._evaluate(record, config, selected)
+                    self._evaluate(record, config)
                 else:
-                    keep = selected and (record["mode"] == "paper" or is_live_mode(config))
-                    self.engine.advance(record, keep_resting=keep)
+                    self.engine.advance(record, keep_resting=_keeps_trading(record, config))
             except Exception:
                 logger.exception("error handling %s", event_ticker)
                 failed = True
@@ -131,15 +160,14 @@ class MapOneFadeStrategy:
         self.store.save_signal(record, expected_status="pending")
         logger.info("missed %s: %s", record["event_ticker"], reason)
 
-    def _evaluate(self, record: dict, config: TradingConfig, selected: bool) -> None:
+    def _evaluate(self, record: dict, config: TradingConfig) -> None:
         """Retries transient problems until the signal window closes."""
-        if not selected:
-            return self._miss(record, "trader_stopped")
-        if record["mode"] == "live" and not is_live_mode(config):
-            return self._miss(record, "disarmed_before_order")
+        if not _keeps_trading(record, config):
+            return self._miss(record, "trader_stopped_or_disarmed")
         if seconds_since(record["result_received_at"], self.clock()) > config.map_fade_signal_window_seconds:
             return self._miss(record, record.get("last_problem", "signal_window_elapsed"))
-        if self.store.get_position(record["event_ticker"]) is not None:
+        # A paper order adds no exposure, so only real ones defer to another strategy.
+        if record["mode"] == "live" and self.store.get_position(record["event_ticker"]) is not None:
             return self._miss(record, "already_positioned_by_another_strategy")
         problem = self._try_order(record, config)
         if problem:

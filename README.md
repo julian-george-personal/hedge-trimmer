@@ -1,5 +1,10 @@
 # hedge-trimmer
 
+## Strategy research
+
+See [strategy research](strategies/README.md) for the research process, a
+reusable template, and the current CS2 strategy lead.
+
 ## Data
 
 Ingested Kalshi data (markets + candlesticks) is stored in S3 at

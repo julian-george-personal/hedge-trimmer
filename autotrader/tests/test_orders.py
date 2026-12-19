@@ -57,7 +57,7 @@ class PaperFillTest(StrategyTestCase):
 
     def test_stopping_cancels_the_resting_order(self):
         self.place()
-        self.config = self.config.with_updates(enabled=False)
+        self.config = self.config.with_updates(enabled=False, map_fade_collect_paper=False)
         self.tick()
         self.tick(30)
         self.assertEqual(self.record()["cancel_reason"], "trader_stopped_or_disarmed")

@@ -32,6 +32,9 @@ class PrematchStrategy:
         self.store = store
         self.series_ticker = series_ticker
 
+    def wants_entries(self, config: TradingConfig) -> bool:
+        return config.strategy == self.name
+
     def discover(self, config: TradingConfig, run_scan: bool) -> None:
         if run_scan:
             self._scan_and_act(config)

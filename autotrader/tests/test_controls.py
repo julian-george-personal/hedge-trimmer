@@ -16,6 +16,21 @@ class ControlsTest(StrategyTestCase):
     def test_unknown_strategy_is_ignored(self):
         self.assertNotIn("strategy", self.updates(strategy="nope"))
 
+    def test_paper_collects_while_the_armed_trader_is_stopped(self):
+        """The production setup: armed, stopped, pre-match selected."""
+        self.config = self.config.with_updates(strategy="prematch", enabled=False, armed=True)
+        self.assertTrue(self.strategy.wants_entries(self.config))
+        self.finish_map_one()
+        self.tick()
+        self.assertEqual((self.record()["mode"], self.record()["status"]), ("paper", "resting"))
+        self.assertEqual(self.client.create_calls, [])
+
+    def test_live_needs_the_strategy_selected_and_started(self):
+        ready = self.config.with_updates(armed=True, map_fade_live=True)
+        self.assertTrue(is_live_mode(ready))
+        self.assertFalse(is_live_mode(ready.with_updates(enabled=False)))
+        self.assertFalse(is_live_mode(ready.with_updates(strategy="prematch")))
+
     def test_selecting_the_strategy_never_arms_it(self):
         config = configure(self.store, **self.updates(strategy="map_one_fade"))
         self.assertFalse(is_live_mode(config))

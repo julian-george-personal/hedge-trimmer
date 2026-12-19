@@ -1,0 +1,27 @@
+# CS2 map-one loser, passive entry
+
+**Status:** discovery, candidate for forward paper test
+**Research date:** 2026-12-18
+**Market:** Kalshi CS2 best-of-three full-match winner
+
+## Thesis and rule
+
+A team that loses the first map must win the next two to win the match. Its price should fall. A wide spread after the map may allow a patient order to obtain a favorable price from an impatient trader. A competing explanation is that the other trader has fresher information and our order fills primarily when the price is unfavorable.
+
+After a confirmed map-one result, take the losing team's full-match contract when its YES spread is at least 4¢. Offer YES one cent below its ask, equivalently bid for NO at `101 - YES ask` cents. Hold a filled NO contract to settlement. For example, a 40¢ YES bid and 50¢ YES ask imply a 51¢ NO bid. A forward protocol must freeze the result feed, order placement and expiry, fees, fill assumptions, sample size and success criterion before collecting data.
+
+## Evidence and limitations
+
+The research matched 44,162 exchange trades across 1,829 signal windows to archived candle highs. A further sample of 1,498 candle rows and 140 match settlements matched Kalshi, and 1,752 comparable binary map results agreed on the losing team. These checks do not establish full archive coverage or historical order-book depth.
+
+A fixed earlier-period replay from March 31 through June 21, 2026 found 526 signals and 271 modeled fills, with +3.67¢ per signal and a 95% day-grouped interval of +1.06¢ to +6.31¢. A one-cent-per-fill cost sensitivity produced +3.15¢ per signal. The replay used candle trade highs as a fill proxy and assumed zero maker fees. It was a historical replication after discovery, not a prospective live test.
+
+For September through December, a one-contract replay using exchange trade direction and size estimated +1.65¢ per signal across 1,269 signals. Allowing adverse fills at the limit or using Kalshi map settlement as the clock produced intervals including zero. Adding one minute before reading the quote reduced the estimate to +0.02¢ per signal. The archived PandaScore map-end timestamp did not establish when the result became available to a trader, and in-game live coverage was flagged false for all 1,829 signals. Queue position, depth, latency and suspensions were not fully reconstructed. No conclusion about actual fills or repeatable live profit follows from the proxy.
+
+The archive averaged 10.2 eligible signals per calendar day, with a median of eight signals and four modeled fills. Frequency is sample-dependent.
+
+## Next test
+
+Freeze a forward paper protocol and collect result receipt times, order-book updates, trades, order decisions and settlement. Report missed signals and reasons alongside net profit per signal, fills, and day-grouped uncertainty. Compare results under conservative queue and latency assumptions. Confirm the current fee schedule and actual availability of a reliable result feed. The opponent-map-pick explanation remains unverified.
+
+Sources: [Kalshi historical trades](https://docs.kalshi.com/api-reference/historical/get-historical-trades), [Kalshi order-book updates](https://docs.kalshi.com/websockets/orderbook-updates), [Kalshi fees](https://kalshi.com/fee-schedule), [PandaScore coverage](https://developers.pandascore.co/docs/getting-started).

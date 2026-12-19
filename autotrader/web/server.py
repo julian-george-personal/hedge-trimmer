@@ -36,6 +36,7 @@ def _config_updates_from_fields(current, fields: dict) -> dict:
         "lead_time_minutes",
         "order_style",
         "strategy",
+        "map_fade_collect_paper",
         "map_fade_live",
         "map_fade_min_spread_cents",
         "map_fade_order_lifetime_seconds",

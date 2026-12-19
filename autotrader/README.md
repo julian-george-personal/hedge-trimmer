@@ -5,8 +5,10 @@ Trades Kalshi CS2 match-winner markets. `strategies/` decides what to trade,
 
 ## Strategies
 
-Pick one under **Strategy** on the dashboard. Only the selected one opens new
-trades; existing positions and orders of both keep being managed.
+Pick one under **Strategy** on the dashboard. Only the selected one opens real
+trades; existing positions and orders of both keep being managed. Map-one fade
+also paper trades in the background (on by default), whatever is selected and
+even while the trader is stopped. Each strategy runs on its own thread.
 
 | Strategy | Behaviour |
 |---|---|
@@ -24,16 +26,18 @@ trades; existing positions and orders of both keep being managed.
 
 ## Operating it
 
-**Paper (default).** Select the strategy, press Apply, press play. Leave
-**Map-one fade orders** on *Paper*. Results appear in the *Map-one fade* section;
-`/api/map-fade` returns net P&L per signal, fills, missed signals and missing
-data, grouped by match and by day (New York time).
+**Paper (default).** Nothing to set up: **Background paper trading** is on.
+Results appear in the *Map-one fade* section; `/api/map-fade` returns net P&L
+per signal, fills, missed signals and missing data, grouped by match and by day
+(New York time). The logs carry a `watching:` line every 5 minutes.
 
-**Live.** Requires both **Map-one fade orders = Live when armed** and the armed
-switch. Neither is ever set automatically. Read the limitations first.
+**Live.** Requires all of: the strategy selected, the trader started, **Map-one
+fade orders = Live when armed**, and the armed switch. Read the limitations
+first. The armed switch is shared with pre-match and may already be on.
 
-**Stop.** The stop button or selecting another strategy cancels resting map-fade
-orders. Disarming cancels resting live ones. Filled contracts stay held.
+**Stop.** Turning background paper trading off, with the trader stopped, cancels
+resting paper orders. Stopping or disarming cancels resting live ones. Filled
+contracts stay held.
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -116,5 +120,5 @@ python -m unittest discover -s autotrader -t .
 ## Deployment
 
 Pushing changes under `autotrader/` to `main` builds and pushes the image
-(`.github/workflows/autotrader-docker-image.yml`). The default strategy stays
-pre-match, so deploying alone changes no trading behaviour.
+(`.github/workflows/autotrader-docker-image.yml`), and App Runner deploys it
+automatically. Deploying starts paper collection; it changes no real trading.

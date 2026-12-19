@@ -6,6 +6,9 @@ import threading
 from autotrader.clients.kalshi import KalshiClient
 from autotrader.clients.pandascore import PandaScoreClient
 from autotrader.storage.state import Store
+from autotrader.strategies.map_one_fade.feed import KalshiLiveDataFeed
+from autotrader.strategies.map_one_fade.strategy import MapOneFadeStrategy
+from autotrader.strategies.prematch import PrematchStrategy
 from autotrader.trading.loop import Runner
 from autotrader.web.server import serve
 
@@ -27,6 +30,23 @@ def _require_env() -> dict[str, str]:
         sys.exit(f"autotrader: missing required environment variables: {', '.join(missing)}")
     return env
 
+def _prematch_runner(env: dict[str, str], series_ticker: str, aws_region: str) -> Runner:
+    store = Store(env["DYNAMO_TABLE_NAME"], region_name=aws_region)
+    strategy = PrematchStrategy(
+        KalshiClient(env["KALSHI_KEY_ID"], env["KALSHI_PRIVATE_KEY_PEM"]),
+        PandaScoreClient(env["PANDASCORE_TOKEN"]),
+        store,
+        series_ticker,
+    )
+    return Runner(store, [strategy], log_summary=True)
+
+
+def _map_fade_runner(env: dict[str, str], series_ticker: str, aws_region: str) -> Runner:
+    client = KalshiClient(env["KALSHI_KEY_ID"], env["KALSHI_PRIVATE_KEY_PEM"])
+    store = Store(env["DYNAMO_TABLE_NAME"], region_name=aws_region)
+    return Runner(store, [MapOneFadeStrategy(client, store, KalshiLiveDataFeed(client), series_ticker)])
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     env = _require_env()
@@ -42,14 +62,15 @@ def main() -> None:
         series_ticker, aws_region, env["DYNAMO_TABLE_NAME"], port,
     )
 
-    kalshi_client = KalshiClient(env["KALSHI_KEY_ID"], env["KALSHI_PRIVATE_KEY_PEM"])
-    pandascore_client = PandaScoreClient(env["PANDASCORE_TOKEN"])
-    store = Store(env["DYNAMO_TABLE_NAME"], region_name=aws_region)
+    runners = {
+        "autotrader-prematch": _prematch_runner(env, series_ticker, aws_region),
+        "autotrader-map-fade": _map_fade_runner(env, series_ticker, aws_region),
+    }
+    for name, runner in runners.items():
+        threading.Thread(target=runner.run, daemon=True, name=name).start()
 
-    runner = Runner(kalshi_client, pandascore_client, store, series_ticker)
-    threading.Thread(target=runner.run, daemon=True, name="autotrader-loop").start()
-
-    serve(store, env["BASIC_AUTH_USERNAME"], env["BASIC_AUTH_PASSWORD"], port)
+    web_store = Store(env["DYNAMO_TABLE_NAME"], region_name=aws_region)
+    serve(web_store, env["BASIC_AUTH_USERNAME"], env["BASIC_AUTH_PASSWORD"], port)
 
 
 if __name__ == "__main__":

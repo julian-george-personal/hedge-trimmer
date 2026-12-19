@@ -115,7 +115,7 @@ class StaleQuoteTest(StrategyTestCase):
         self.assertEqual(self.record()["miss_reason"], "result_received_too_late")
 
     def test_stopped_trader_records_the_miss(self):
-        self.config = self.config.with_updates(enabled=False)
+        self.config = self.config.with_updates(enabled=False, map_fade_collect_paper=False)
         self.finish_map_one()
         self.tick()
-        self.assertEqual(self.record()["miss_reason"], "trader_stopped")
+        self.assertEqual(self.record()["miss_reason"], "trader_stopped_or_disarmed")

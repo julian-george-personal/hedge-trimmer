@@ -18,7 +18,10 @@ DEFAULTS = {
     "armed": False,
     "filters_updated_at": None,
     "strategy": "prematch",
-    # map_one_fade only. Real orders need both this and `armed`.
+    # map_one_fade only. Paper trading runs even when the trader is stopped or
+    # another strategy is selected, and places nothing on the exchange.
+    "map_fade_collect_paper": True,
+    # Real orders need this, `armed`, `enabled` and the strategy selected.
     "map_fade_live": False,
     "map_fade_min_spread_cents": 4.0,
     "map_fade_order_lifetime_seconds": 600.0,
@@ -43,6 +46,7 @@ class TradingConfig:
     armed: bool
     filters_updated_at: str | None
     strategy: str
+    map_fade_collect_paper: bool
     map_fade_live: bool
     map_fade_min_spread_cents: float
     map_fade_order_lifetime_seconds: float
@@ -71,6 +75,7 @@ class TradingConfig:
             armed=bool(merged["armed"]),
             filters_updated_at=merged["filters_updated_at"],
             strategy=merged["strategy"],
+            map_fade_collect_paper=bool(merged["map_fade_collect_paper"]),
             map_fade_live=bool(merged["map_fade_live"]),
             map_fade_min_spread_cents=float(merged["map_fade_min_spread_cents"]),
             map_fade_order_lifetime_seconds=float(merged["map_fade_order_lifetime_seconds"]),
