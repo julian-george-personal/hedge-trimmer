@@ -42,6 +42,14 @@ Start real money at $1 per match only if all of these hold at 100 orders:
 
 If the average is between -3 cents and zero, continue on paper to 200 orders and proceed only if it is then above zero. Below -3 cents, stop. This is a rough filter: at 100 orders, luck alone can move the average by about 6 cents either way. Passing it justifies a small real-money trial, not a conclusion that the strategy is profitable.
 
+### Progress alert
+
+`python3 scripts/paper_test_progress.py` counts finished paper orders, read-only. At 100 and again at 200 it checks every order against Kalshi, applies the pass marks and shows an alert on the Mac. It alerts again on each run until someone clicks OK, and also alerts if it cannot read the records. `--test-alert` shows a sample.
+
+It is meant to run daily as a local scheduled task in the Claude desktop app, with this folder on an up-to-date `main`. The app must be open and the Mac awake. Suggested task instructions:
+
+> Run `python3 scripts/paper_test_progress.py` with a 5 minute timeout. Do not change any files, settings or AWS resources. If it reports no new milestone, reply with the order count only. Otherwise repeat its full output and explain the result in plain language.
+
 ## Next test
 
 Freeze a forward paper protocol and collect result receipt times, order-book updates, trades, order decisions and settlement. Report missed signals and reasons alongside net profit per signal, fills, and day-grouped uncertainty. Compare results under conservative queue and latency assumptions. Confirm the current fee schedule and actual availability of a reliable result feed. The opponent-map-pick explanation remains unverified.
