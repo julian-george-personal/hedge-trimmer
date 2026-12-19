@@ -1,6 +1,6 @@
 # CS2 map-one loser, passive entry
 
-**Status:** discovery, candidate for forward paper test
+**Status:** paper (forward test started 2026-12-19)
 **Research date:** 2026-12-18
 **Market:** Kalshi CS2 best-of-three full-match winner
 
@@ -19,6 +19,14 @@ A fixed earlier-period replay from March 31 through June 21, 2026 found 526 sign
 For September through December, a one-contract replay using exchange trade direction and size estimated +1.65¢ per signal across 1,269 signals. Allowing adverse fills at the limit or using Kalshi map settlement as the clock produced intervals including zero. Adding one minute before reading the quote reduced the estimate to +0.02¢ per signal. The archived PandaScore map-end timestamp did not establish when the result became available to a trader, and in-game live coverage was flagged false for all 1,829 signals. Queue position, depth, latency and suspensions were not fully reconstructed. No conclusion about actual fills or repeatable live profit follows from the proxy.
 
 The archive averaged 10.2 eligible signals per calendar day, with a median of eight signals and four modeled fills. Frequency is sample-dependent.
+
+## Forward paper test
+
+Collecting in production from 2026-12-19 00:11 ET. The code is in `autotrader/`; see its README for the fill model.
+
+Rule as collected: result from Kalshi live data, received at most 300 s after map end; spread at least 4¢; post-only NO one cent inside the YES ask; 10 minute expiry; retries for up to 60 s; one attempt per match; hold to settlement; $1 per match (the dashboard's bet size). Changing any of these starts a new sample. Sample size and success criterion are not yet set.
+
+Expected volume, estimated from 1-minute quotes for 379 matches over 2026-12-05 to 12-18: about 4 orders a day (median 3 to 4, range 0 to 13) and at most 2 to 3 filled, since queue position is ignored. This assumes results arrive within 300 s of map end, which was not measured.
 
 ## Next test
 
