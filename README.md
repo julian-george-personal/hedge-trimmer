@@ -15,3 +15,7 @@ python -m analysis.server
 ```
 
 Then open http://127.0.0.1:8420 in your browser.
+## Autotrader
+
+See [`autotrader/README.md`](autotrader/README.md) for strategies, paper and
+live operation, and tests.

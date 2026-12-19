@@ -69,26 +69,56 @@ class KalshiClient:
         _raise_for_status_with_body(resp)
         return resp.json()
 
-    def delete(self, path: str) -> dict:
+    def delete(self, path: str, params: dict | None = None) -> dict:
         headers = self._auth_headers("DELETE", API_PREFIX + path)
-        resp = self.session.delete(self.base_url + path, headers=headers, timeout=REQUEST_TIMEOUT_SECONDS)
+        resp = self.session.delete(self.base_url + path, headers=headers, params=params, timeout=REQUEST_TIMEOUT_SECONDS)
         _raise_for_status_with_body(resp)
         return resp.json() if resp.content else {}
 
-    def open_markets(self, series_ticker: str) -> list[dict]:
-        markets: list[dict] = []
+    def _get_all(self, path: str, key: str, params: dict) -> list[dict]:
+        items: list[dict] = []
         cursor = None
         while True:
-            params = {"series_ticker": series_ticker, "status": "open", "limit": 1000}
-            if cursor:
-                params["cursor"] = cursor
-            resp = self.get("/markets", params=params)
-            page = resp.get("markets", [])
-            markets.extend(page)
+            resp = self.get(path, params={**params, **({"cursor": cursor} if cursor else {})})
+            page = resp.get(key) or []
+            items.extend(page)
             cursor = resp.get("cursor")
             if not cursor or not page:
-                break
-        return markets
+                return items
+
+    def open_markets(self, series_ticker: str) -> list[dict]:
+        return self._get_all("/markets", "markets", {"series_ticker": series_ticker, "status": "open", "limit": 1000})
+
+    def event_markets(self, event_ticker: str) -> list[dict]:
+        return self._get_all("/markets", "markets", {"event_ticker": event_ticker, "limit": 100})
+
+    def get_event(self, event_ticker: str) -> dict:
+        return self.get(f"/events/{event_ticker}")["event"]
+
+    def get_series(self, series_ticker: str) -> dict:
+        return self.get(f"/series/{series_ticker}")["series"]
+
+    def get_orderbook(self, ticker: str) -> dict:
+        return self.get(f"/markets/{ticker}/orderbook")
+
+    def get_trades(self, ticker: str, min_ts: int, max_ts: int) -> list[dict]:
+        params = {"ticker": ticker, "min_ts": min_ts, "max_ts": max_ts, "limit": 1000}
+        return self._get_all("/markets/trades", "trades", params)
+
+    def get_exchange_status(self) -> dict:
+        return self.get("/exchange/status")
+
+    def get_milestones(self, event_ticker: str) -> list[dict]:
+        return self._get_all("/milestones", "milestones", {"related_event_ticker": event_ticker, "limit": 20})
+
+    def get_live_data_batch(self, milestone_ids: list[str]) -> list[dict]:
+        return self.get("/live_data/batch", params={"milestone_ids": milestone_ids})["live_datas"]
+
+    def get_orders(self, ticker: str) -> list[dict]:
+        return self._get_all("/portfolio/orders", "orders", {"ticker": ticker, "limit": 200})
+
+    def get_fills(self, ticker: str) -> list[dict]:
+        return self._get_all("/portfolio/fills", "fills", {"ticker": ticker, "limit": 200})
 
     def get_market(self, ticker: str) -> dict:
         return self.get(f"/markets/{ticker}")["market"]
@@ -102,8 +132,30 @@ class KalshiClient:
     def get_order(self, order_id: str) -> dict:
         return self.get(f"/portfolio/orders/{order_id}")["order"]
 
-    def cancel_order(self, order_id: str) -> dict:
-        return self.delete(f"/portfolio/events/orders/{order_id}")
+    def cancel_order(self, order_id: str, ticker: str) -> dict:
+        # The ticker lets Kalshi route the cancel to the exchange shard holding the order.
+        return self.delete(f"/portfolio/events/orders/{order_id}", params={"market_ticker": ticker})
+
+    def create_post_only_order(
+        self, ticker: str, book_side: str, yes_price_cents: int, count: int, client_order_id: str, expiration_ts: int
+    ) -> dict:
+        """A resting-only limit order: rejected instead of taking liquidity,
+        expired by the exchange at expiration_ts, canceled if trading pauses."""
+        return self.post(
+            "/portfolio/events/orders",
+            {
+                "ticker": ticker,
+                "client_order_id": client_order_id,
+                "side": book_side,
+                "count": f"{count:.2f}",
+                "price": f"{yes_price_cents / 100:.2f}",
+                "time_in_force": "good_till_canceled",
+                "expiration_time": expiration_ts,
+                "post_only": True,
+                "cancel_order_on_pause": True,
+                "self_trade_prevention_type": "taker_at_cross",
+            },
+        )
 
     def create_order(
         self,

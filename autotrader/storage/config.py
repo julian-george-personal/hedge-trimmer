@@ -17,6 +17,13 @@ DEFAULTS = {
     "enabled": False,
     "armed": False,
     "filters_updated_at": None,
+    "strategy": "prematch",
+    # map_one_fade only. Real orders need both this and `armed`.
+    "map_fade_live": False,
+    "map_fade_min_spread_cents": 4.0,
+    "map_fade_order_lifetime_seconds": 600.0,
+    "map_fade_signal_window_seconds": 60.0,
+    "map_fade_max_result_age_seconds": 300.0,
 }
 
 
@@ -35,6 +42,12 @@ class TradingConfig:
     enabled: bool
     armed: bool
     filters_updated_at: str | None
+    strategy: str
+    map_fade_live: bool
+    map_fade_min_spread_cents: float
+    map_fade_order_lifetime_seconds: float
+    map_fade_signal_window_seconds: float
+    map_fade_max_result_age_seconds: float
 
     @classmethod
     def defaults(cls) -> "TradingConfig":
@@ -57,6 +70,12 @@ class TradingConfig:
             enabled=bool(merged["enabled"]),
             armed=bool(merged["armed"]),
             filters_updated_at=merged["filters_updated_at"],
+            strategy=merged["strategy"],
+            map_fade_live=bool(merged["map_fade_live"]),
+            map_fade_min_spread_cents=float(merged["map_fade_min_spread_cents"]),
+            map_fade_order_lifetime_seconds=float(merged["map_fade_order_lifetime_seconds"]),
+            map_fade_signal_window_seconds=float(merged["map_fade_signal_window_seconds"]),
+            map_fade_max_result_age_seconds=float(merged["map_fade_max_result_age_seconds"]),
         )
 
     def to_item(self) -> dict:

@@ -6,6 +6,9 @@ from urllib.parse import parse_qs, urlparse
 
 from autotrader.storage.config import load_config, save_config
 from autotrader.storage.state import Store
+from autotrader.strategies import STRATEGY_LABELS
+from autotrader.strategies.map_one_fade.report import build_report
+from autotrader.strategies.map_one_fade.strategy import MapOneFadeStrategy
 from autotrader.web.auth import is_authorized
 from autotrader.web.dashboard import render_dashboard
 
@@ -32,11 +35,22 @@ def _config_updates_from_fields(current, fields: dict) -> dict:
         "take_profit_percent",
         "lead_time_minutes",
         "order_style",
+        "strategy",
+        "map_fade_live",
+        "map_fade_min_spread_cents",
+        "map_fade_order_lifetime_seconds",
+        "map_fade_signal_window_seconds",
+        "map_fade_max_result_age_seconds",
     ):
         if field not in fields:
             continue
         current_value = getattr(current, field)
-        updates[field] = fields[field] if isinstance(current_value, str) else float(fields[field])
+        if isinstance(current_value, bool):
+            updates[field] = fields[field] == "on"
+        else:
+            updates[field] = fields[field] if isinstance(current_value, str) else float(fields[field])
+    if updates.get("strategy", current.strategy) not in STRATEGY_LABELS:
+        del updates["strategy"]
     return updates
 
 
@@ -73,9 +87,15 @@ def build_handler(store: Store, username: str, password: str) -> type[BaseHTTPRe
                 self._send_html(
                     200,
                     render_dashboard(
-                        load_config(store), store.list_positions(), store.list_market_scans(), saved=saved
+                        load_config(store), store.list_positions(), store.list_market_scans(), saved=saved,
+                        signals=store.list_signals(MapOneFadeStrategy.name),
+                        gaps=store.list_gaps(MapOneFadeStrategy.name),
                     ),
                 )
+            elif parsed.path == "/api/map-fade":
+                signals = store.list_signals(MapOneFadeStrategy.name)
+                report = build_report(signals, store.list_gaps(MapOneFadeStrategy.name))
+                self._send_json(200, {"report": report, "signals": signals})
             elif parsed.path == "/api/positions":
                 self._send_json(200, store.list_positions())
             else:

@@ -4,7 +4,9 @@ from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 from autotrader.storage.config import TradingConfig
+from autotrader.strategies import STRATEGY_LABELS
 from autotrader.trading.loop import SCAN_INTERVAL_SECONDS
+from autotrader.web.map_fade_section import render_map_fade_section
 
 MAX_DECISION_ROWS_DISPLAYED = 200
 MAX_TRADE_ROWS_DISPLAYED = 200
@@ -118,6 +120,12 @@ _PAGE = """<!doctype html>
 <form method="post" action="/config">
   <div class="row">
     <div>
+      <label>Strategy</label>
+      <select name="strategy">{strategy_options}</select>
+    </div>
+  </div>
+  <div class="row">
+    <div>
       <label>Side</label>
       <select name="side">
         <option value="underdog" {underdog_selected}>Underdog</option>
@@ -170,9 +178,38 @@ _PAGE = """<!doctype html>
       <input type="number" step="1" name="lead_time_minutes" value="{lead_time_minutes}">
     </div>
   </div>
+  <p class="hint">Map-one fade uses only the bet size above, plus these. It places real orders only when this is set to
+  live <em>and</em> the armed switch is on.</p>
+  <div class="row">
+    <div>
+      <label>Map-one fade orders</label>
+      <select name="map_fade_live" onchange="if (this.value === 'on' && !confirm('Let map-one fade place REAL orders whenever the armed switch is on?')) this.value = 'off'">
+        <option value="off" {map_fade_paper_selected}>Paper</option>
+        <option value="on" {map_fade_live_selected}>Live when armed</option>
+      </select>
+    </div>
+    <div>
+      <label>Min spread (&cent;)</label>
+      <input type="number" step="1" min="2" name="map_fade_min_spread_cents" value="{map_fade_min_spread_cents}">
+    </div>
+    <div>
+      <label>Order lifetime (s)</label>
+      <input type="number" step="1" min="1" name="map_fade_order_lifetime_seconds" value="{map_fade_order_lifetime_seconds}">
+    </div>
+    <div>
+      <label>Signal window (s)</label>
+      <input type="number" step="1" min="1" name="map_fade_signal_window_seconds" value="{map_fade_signal_window_seconds}">
+    </div>
+    <div>
+      <label>Max result age (s after map end)</label>
+      <input type="number" step="1" min="1" name="map_fade_max_result_age_seconds" value="{map_fade_max_result_age_seconds}">
+    </div>
+  </div>
   <div class="save"><button type="submit">Apply filters</button></div>
 </form>
 </div>
+
+{map_fade_section}
 
 <h2>Open Positions</h2>
 <table>
@@ -481,6 +518,8 @@ def render_dashboard(
     positions: list[dict],
     market_scans: list[dict],
     saved: bool = False,
+    signals: list[dict] | None = None,
+    gaps: list[dict] | None = None,
 ) -> str:
     sorted_positions = sorted(positions, key=lambda p: p.get("entry_time", ""), reverse=True)
     active_positions = [p for p in sorted_positions if p.get("status") != "closed"]
@@ -504,6 +543,17 @@ def render_dashboard(
         else ""
     )
     return _PAGE.format(
+        strategy_options="".join(
+            f'<option value="{name}" {"selected" if config.strategy == name else ""}>{html.escape(label)}</option>'
+            for name, label in STRATEGY_LABELS.items()
+        ),
+        map_fade_paper_selected="" if config.map_fade_live else "selected",
+        map_fade_live_selected="selected" if config.map_fade_live else "",
+        map_fade_min_spread_cents=config.map_fade_min_spread_cents,
+        map_fade_order_lifetime_seconds=config.map_fade_order_lifetime_seconds,
+        map_fade_signal_window_seconds=config.map_fade_signal_window_seconds,
+        map_fade_max_result_age_seconds=config.map_fade_max_result_age_seconds,
+        map_fade_section=render_map_fade_section(signals or [], gaps or []),
         saved_banner=(
             '<div class="banner saved">&#10003; Filters applied. The running loop will use these values on its '
             f"next tick (within {SCAN_INTERVAL_SECONDS}s).</div>"
