@@ -31,6 +31,14 @@ class ControlsTest(StrategyTestCase):
         self.assertFalse(is_live_mode(ready.with_updates(enabled=False)))
         self.assertFalse(is_live_mode(ready.with_updates(strategy="prematch")))
 
+    def test_position_listings_return_only_positions(self):
+        self.store.put_position("A", {"status": "open"})
+        self.store.put_position("B", {"status": "closed"})
+        self.store.put_market_scan("A", "2026-12-19T00:00:00", {"status": "open"})
+        self.assertEqual([p["PK"] for p in self.store.list_open_positions()], ["POSITION#A"])
+        self.assertEqual(len(self.store.list_positions()), 2)
+        self.assertEqual(len(self.store.list_market_scans()), 1)
+
     def test_selecting_the_strategy_never_arms_it(self):
         config = configure(self.store, **self.updates(strategy="map_one_fade"))
         self.assertFalse(is_live_mode(config))

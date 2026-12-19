@@ -37,9 +37,13 @@ def _reject_floats(value):
 
 def _condition_holds(condition, existing) -> bool:
     expression = condition.get_expression()
+    if expression["operator"] == "AND":
+        return all(_condition_holds(part, existing) for part in expression["values"])
     attribute = expression["values"][0].name
     if expression["operator"] == "attribute_not_exists":
         return existing is None or attribute not in existing
+    if expression["operator"] == "begins_with":
+        return existing is not None and existing.get(attribute, "").startswith(expression["values"][1])
     return existing is not None and existing.get(attribute) == expression["values"][1]
 
 
@@ -59,6 +63,9 @@ class FakeTable:
     def get_item(self, Key):
         item = self.items.get((Key["PK"], Key["SK"]))
         return {"Item": dict(item)} if item else {}
+
+    def scan(self, FilterExpression):
+        return {"Items": [dict(v) for v in self.items.values() if _condition_holds(FilterExpression, v)]}
 
     def query(self, KeyConditionExpression, **_):
         partition = KeyConditionExpression.get_expression()["values"][1]

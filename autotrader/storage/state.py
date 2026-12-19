@@ -62,16 +62,18 @@ class Store:
         self.table.put_item(Item={**_position_key(event_ticker), **position})
 
     def list_positions(self) -> list[dict]:
-        return [item for item in self._scan_table() if item["PK"].startswith("POSITION#")]
+        return self._scan_table(Attr("PK").begins_with("POSITION#"))
 
     def list_open_positions(self) -> list[dict]:
-        return [position for position in self.list_positions() if position.get("status") == "open"]
+        # Filtered by DynamoDB: this runs every second, and decoding the whole
+        # table each time stalls the service's small CPU.
+        return self._scan_table(Attr("PK").begins_with("POSITION#") & Attr("status").eq("open"))
 
     def put_market_scan(self, event_ticker: str, scanned_at: str, item: dict) -> None:
         self.table.put_item(Item={**_scan_key(event_ticker, scanned_at), **item})
 
     def list_market_scans(self) -> list[dict]:
-        return [item for item in self._scan_table() if item["PK"].startswith("SCAN#")]
+        return self._scan_table(Attr("PK").begins_with("SCAN#"))
 
     # Strategy records live in one partition per strategy so they can be
     # queried every tick without scanning the whole table.
@@ -120,11 +122,12 @@ class Store:
                 return [from_dynamo(item) for item in items]
             query["ExclusiveStartKey"] = response["LastEvaluatedKey"]
 
-    def _scan_table(self) -> list[dict]:
+    def _scan_table(self, condition) -> list[dict]:
+        query = {"FilterExpression": condition}
         items = []
-        response = self.table.scan()
-        items.extend(response.get("Items", []))
-        while "LastEvaluatedKey" in response:
-            response = self.table.scan(ExclusiveStartKey=response["LastEvaluatedKey"])
+        while True:
+            response = self.table.scan(**query)
             items.extend(response.get("Items", []))
-        return items
+            if "LastEvaluatedKey" not in response:
+                return items
+            query["ExclusiveStartKey"] = response["LastEvaluatedKey"]

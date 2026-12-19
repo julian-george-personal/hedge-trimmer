@@ -51,6 +51,7 @@ class MapOneFadeStrategy:
         self._polled_at: datetime | None = None
         self._known: set[str] | None = None
         self._logged_at: datetime | None = None
+        self._longest_poll_gap = 0.0
         self._noted_gaps: set[tuple[str, str]] = set()
         # Records that can still change; None until loaded from the store.
         self._open: dict[str, dict] | None = None
@@ -64,6 +65,8 @@ class MapOneFadeStrategy:
         now = self.clock()
         if self._polled_at and (now - self._polled_at).total_seconds() < RESULT_POLL_SECONDS:
             return
+        if self._polled_at:
+            self._longest_poll_gap = max(self._longest_poll_gap, (now - self._polled_at).total_seconds())
         self._polled_at = now
         self._load()
         self._refresh_events(now)
@@ -80,10 +83,11 @@ class MapOneFadeStrategy:
             return
         self._logged_at = now
         logger.info(
-            "watching: mode=%s open_events=%d matches_recorded=%d open_records=%d %s",
+            "watching: mode=%s open_events=%d matches_recorded=%d open_records=%d longest_poll_gap=%.0fs %s",
             "live" if is_live_mode(config) else "paper",
-            len(self._events), len(self._known), len(self._open), self.feed.describe(),
+            len(self._events), len(self._known), len(self._open), self._longest_poll_gap, self.feed.describe(),
         )
+        self._longest_poll_gap = 0.0
 
     def _refresh_events(self, now: datetime) -> None:
         if self._events_fetched_at and (now - self._events_fetched_at).total_seconds() < EVENTS_REFRESH_SECONDS:
