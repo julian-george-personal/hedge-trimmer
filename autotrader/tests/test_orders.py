@@ -181,8 +181,8 @@ class DuplicateAndRestartTest(StrategyTestCase):
         broken = dict(self.record(), event_ticker="AAA-BROKEN", ticker="missing")
         self.assertTrue(self.store.create_signal(broken))
         self.strategy = self.new_strategy()
-        self.client.trade(50, 3)
         self.clock.advance(5)
+        self.client.trade(50, 3)
         with self.assertLogs("autotrader.map_one_fade", "ERROR"):
             self.strategy.manage(self.config)
         healthy = [r for r in self.store.list_signals("map_one_fade") if r["event_ticker"] != "AAA-BROKEN"]
