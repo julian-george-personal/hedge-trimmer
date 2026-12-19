@@ -24,9 +24,23 @@ The archive averaged 10.2 eligible signals per calendar day, with a median of ei
 
 Collecting in production from 2026-12-19 00:11 ET. The code is in `autotrader/`; see its README for the fill model.
 
-Rule as collected: result from Kalshi live data, received at most 300 s after map end; spread at least 4¢; post-only NO one cent inside the YES ask; 10 minute expiry; retries for up to 60 s; one attempt per match; hold to settlement; $1 per match (the dashboard's bet size). Changing any of these starts a new sample. Sample size and success criterion are not yet set.
+Rule as collected: result from Kalshi live data, received at most 300 s after map end; spread at least 4¢; post-only NO one cent inside the YES ask; 10 minute expiry; retries for up to 60 s; one attempt per match; hold to settlement; $1 per match (the dashboard's bet size). Changing any of these starts a new sample.
 
 Expected volume, estimated from 1-minute quotes for 379 matches over 2026-12-05 to 12-18: about 4 orders a day (median 3 to 4, range 0 to 13) and at most 2 to 3 filled, since queue position is ignored. This assumes results arrive within 300 s of map end, which was not measured.
+
+### Pass marks
+
+Proposed on 2026-12-19 after 2 orders had been placed and recorded the same day after 5. The paper test ends on sample size, not elapsed time: **100 orders placed and finished** (settled, or expired unfilled). Matches where no order was placed do not count; the dashboard's "Orders" column is the relevant one, not "Signals".
+
+Average profit is net cents per contract, averaged over all finished orders, with an unfilled order counted as zero.
+
+Start real money at $1 per match only if all of these hold at 100 orders:
+
+- no serious bugs: no wrong team, duplicate order or wrong settlement
+- at least 90% of map-one results received within 60 s of map end
+- average profit above zero
+
+If the average is between -3 cents and zero, continue on paper to 200 orders and proceed only if it is then above zero. Below -3 cents, stop. This is a rough filter: at 100 orders, luck alone can move the average by about 6 cents either way. Passing it justifies a small real-money trial, not a conclusion that the strategy is profitable.
 
 ## Next test
 
