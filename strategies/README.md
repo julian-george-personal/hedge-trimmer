@@ -1,6 +1,6 @@
 # Strategy research
 
-This directory records trading hypotheses and the evidence needed to evaluate them. Use [template.md](template.md) for each candidate and keep a dated record of all variants examined, including failures. [cs2-map-one.md](cs2-map-one.md) records the current lead, [cs2-map-break-quotes.md](cs2-map-break-quotes.md) the newest candidate and [valorant-map-one.md](valorant-map-one.md) the same rule on Valorant. [tried.md](tried.md) lists every strategy examined so far.
+This directory records trading hypotheses and the evidence needed to evaluate them. Use [template.md](template.md) for each candidate and keep a dated record of all variants examined, including failures. [cs2-map-one.md](cs2-map-one.md) records the current lead, [cs2-map-break-quotes.md](cs2-map-break-quotes.md) the newest live strategy and [valorant-map-one.md](valorant-map-one.md) the same rule on Valorant. [tried.md](tried.md) lists every strategy examined so far.
 
 ## Strategy log
 

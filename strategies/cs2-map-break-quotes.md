@@ -1,6 +1,6 @@
 # CS2 two-way quotes between maps, side books
 
-**Status:** confirmation passed; ready for a paper test, not live
+**Status:** live at $1 per match; backtest passed, never paper tested
 **Date:** 2026-12-25
 **Market and contract:** Kalshi CS2 map winner (`KXCS2MAP`, map two) and total maps (`KXCS2TOTALMAPS`, over 2.5), best-of-three only
 
@@ -16,7 +16,8 @@ loser wins map two", and the reverse of "map-one winner wins map two".
 3. Count all three books as one position and never hold more than one
    contract net either way.
 4. After 6 minutes, post only orders that shrink the position.
-5. Stop when map two starts. Hold anything left to settlement.
+5. Stop when map two starts. Hold anything left to settlement. The live
+   version also stops 10 minutes after it began (see [Going live](#going-live)).
 
 ## Comparison with the live map-one fade
 
@@ -110,10 +111,43 @@ been seen while testing other ideas; its side markets had not.
   one-contract limit.
 - Three October markets failed to download and are missing.
 
+## Going live
+
+Set to `live` on 2026-12-25 at $1 per match, one contract, without the paper
+test this record had planned. The user chose to go straight to live money.
+The live version differs from the tested rule in two ways.
+
+**Fixed stop.** Live data did not show map one's start while it was being
+played, so map two's start may not show either. Quoting stops 10 minutes after
+it began, or earlier if live data does show map two. Cents per match, matches
+where map two began earlier included:
+
+| Period | Base | Trade 1¢ further past our price | Quotes one minute old |
+| --- | --- | --- | --- |
+| Before Oct 1 (partial) | +2.97 (1.14 to 4.94) | +2.55 (1.11 to 3.97) | +3.04 (1.43 to 4.73) |
+| October | +1.47 (0.14 to 2.89) | +0.56 (−0.70 to 2.01) | +0.81 (−0.77 to 2.26) |
+| Oct 30 – Nov 25 | +1.79 (0.74 to 2.85) | +0.85 (−0.22 to 1.91) | +1.40 (−0.22 to 2.92) |
+| Nov 26 – Dec 24 | +1.65 (−0.10 to 3.51) | +1.85 (0.19 to 3.66) | −0.20 (−2.07 to 1.74) |
+
+Stops of 6, 8, 12 and 15 minutes gave +1.4 to +3.5¢ in every period. This
+check came after all the data had been seen, so it is not new evidence.
+
+**One live strategy per match.** The autotrader lets only one live strategy
+trade a match, and the fade usually gets there first when it wants one. On
+the other matches from October on, the rule made $22.98 over 1,212 matches,
++1.90¢ each (0.72 to 3.00), instead of $31.50 over all 1,940. That is about $2
+a week.
+
+If every quote in a minute filled before any could be canceled, October would
+still have made +1.85¢ (0.28 to 3.22) with the original stop. The position
+would have reached two contracts in 22 of 751 matches and three in one. The
+worst match in any period lost $1.50.
+
 ## Next step
 
-Paper test with recorded live quotes, rule unchanged. Judge it after 200
-traded matches (about four weeks): pass if net profit per match has a 95%
+Judge it after 200 traded matches. Keep it if net profit per match has a 95%
 interval above zero and actual fills are at least half the simulated rate.
-The autotrader would need to follow these two series, quote both sides, and
-track one position across three books; it does none of that today.
+Turn it off earlier if it loses $5 in total, about three times its worst
+backtested week. That stop is a manual decision; nothing enforces it. Before
+raising the size, replay the recorded books (`TAPE#<event>`) against actual
+fills.

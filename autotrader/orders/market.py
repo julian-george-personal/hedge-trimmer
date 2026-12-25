@@ -6,9 +6,17 @@ MAX_QUOTE_AGE_SECONDS = 3
 
 
 def tradability_problem(client, market, now):
+    return exchange_problem(client) or market_problem(market, now)
+
+
+def exchange_problem(client):
     status = client.get_exchange_status()
     if not (status.get("exchange_active") and status.get("trading_active")):
         return "exchange_paused"
+    return None
+
+
+def market_problem(market, now):
     if market.get("status") != "active" or market.get("result"):
         return "market_not_active"
     if from_iso(market["close_time"]) <= now():

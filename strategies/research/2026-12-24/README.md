@@ -36,7 +36,10 @@ Order of use:
    scripts. The candidate is `break_mm_clock.py`; `clock_tables.py` prints
    its weekly and size tables, `clock_benchmark.py` compares it with the live
    fade and `clock_overlap.py` splits profit by leftover position,
-   and `clock_consistency.py` gives weekly results. `break_mm_exit.py` peeks at the map-two start
+   and `clock_consistency.py` gives weekly results. `break_mm_fixed_line.py` tests the
+   fixed stop used live, `break_mm_claimed.py` splits it by matches the fade
+   reserves and `break_mm_single.py` tests simultaneous fills.
+   `break_mm_exit.py` peeks at the map-two start
    time, so its "late" rows are not tradable. Side-market periods: `disc`
    before October 1, `unfetched` October, `dev2` October 30 – November 25,
    `conf2` November 26 – December 24.

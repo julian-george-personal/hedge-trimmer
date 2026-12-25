@@ -78,6 +78,13 @@ class Store:
         item = {**signal, **_signal_key(signal)}
         return self._put_if(item, Attr("status").eq(expected_status))
 
+    def save_signal_revision(self, signal: dict) -> bool:
+        """For records rewritten many times in one status: False if another
+        worker saved since this copy was read."""
+        read_revision = signal["revision"]
+        signal["revision"] = read_revision + 1
+        return self._put_if({**signal, **_signal_key(signal)}, Attr("revision").eq(read_revision))
+
     def list_signals(self, strategy: str) -> list[dict]:
         return self._query_partition(f"SIGNAL#{strategy}")
 

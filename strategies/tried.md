@@ -16,7 +16,7 @@ full-match winner (`KXCS2GAME`) and amounts are cents per contract.
 | --- | --- | --- | --- |
 | [Map-one loser fade, passive](#map-one-loser-fade-passive) | live | 2026-12-24 | Lead; paper test continuing |
 | [Favorite rebound](#favorite-rebound) | live | 2026-12-24 | Exploratory; filter chosen after results |
-| [Two-way quotes between maps, side books](#two-way-quotes-between-maps-side-books) | confirmation | 2026-12-25 | Passed unseen October test; best new candidate, needs paper test |
+| [Two-way quotes between maps, side books](#two-way-quotes-between-maps-side-books) | live | 2026-12-25 | Passed unseen October test; went live at $1 without a paper test |
 | [Valorant map-one loser fade](#valorant-map-one-loser-fade) | parked | 2026-12-24 | Positive but marginal; research is CS2-only for now |
 | [Pre-match price band with stop-loss and take-profit](#pre-match-price-band-with-stop-loss-and-take-profit) | retired | 2026-12 | Break-even before fees, loss after |
 | [Generic dip buying](#generic-dip-buying) | rejected | 2026-12 | Loses after fees; drop adds nothing |
@@ -99,7 +99,7 @@ matches, +$37.80, 12 of 13 weeks. Requiring trades 1¢ further past our price
 leaves October at +0.84¢ (−0.23¢ to +2.13¢). Earlier versions without the
 6-minute limit failed their frozen tests. Full record:
 [cs2-map-break-quotes.md](cs2-map-break-quotes.md).
-**Next:** paper test with recorded quotes.
+**Next:** judge live results after 200 traded matches.
 
 ## Parked
 
