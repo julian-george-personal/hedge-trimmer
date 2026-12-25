@@ -4,9 +4,6 @@ import boto3
 from boto3.dynamodb.conditions import Attr, Key
 from botocore.exceptions import ClientError
 
-CONFIG_KEY = {"PK": "CONFIG", "SK": "CONFIG"}
-
-
 def _position_key(event_ticker: str) -> dict:
     return {"PK": f"POSITION#{event_ticker}", "SK": "POSITION"}
 
@@ -47,13 +44,6 @@ class Store:
         # region_name (confirmed by running the built image locally with no
         # region configured).
         self.table = boto3.resource("dynamodb", region_name=region_name).Table(table_name)
-
-    def get_config(self) -> dict | None:
-        item = self.table.get_item(Key=CONFIG_KEY).get("Item")
-        return item
-
-    def put_config(self, config: dict) -> None:
-        self.table.put_item(Item={**CONFIG_KEY, **config})
 
     def get_position(self, event_ticker: str) -> dict | None:
         return self.table.get_item(Key=_position_key(event_ticker)).get("Item")

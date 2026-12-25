@@ -1,0 +1,40 @@
+{
+  "strategies": {
+    "prematch": {
+      "mode": "off",
+      "bet_per_match_dollars": 1,
+      "side": "underdog",
+      "order_style": "limit",
+      "pre_match_volume_min": 0,
+      "pre_match_volume_max": 10000,
+      "win_prob_min": 35,
+      "win_prob_max": 44,
+      "stop_loss_percent": 30,
+      "take_profit_percent": 135,
+      "lead_time_minutes": 3
+    },
+    "map_one_fade": {
+      "mode": "live",
+      "bet_per_match_dollars": 1,
+      "min_spread_cents": 4,
+      "order_lifetime_seconds": 600,
+      "signal_window_seconds": 60,
+      "max_result_age_seconds": 300
+    },
+    "favorite_rebound": {
+      "mode": "live",
+      "bet_per_match_dollars": 1,
+      "watch_minutes": 180,
+      "lookback_minutes": 5,
+      "move_cents": 20,
+      "favorite_midpoint_cents": 50,
+      "min_spread_cents": 4,
+      "max_spread_cents": 10,
+      "prior_min_spread_cents": 1,
+      "prior_max_spread_cents": 10,
+      "min_volume_contracts": 10,
+      "max_signal_age_seconds": 90,
+      "order_lifetime_seconds": 600
+    }
+  }
+}

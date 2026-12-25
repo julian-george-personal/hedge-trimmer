@@ -4,7 +4,7 @@ from decimal import Decimal
 
 from autotrader.clients.kalshi import KalshiClient
 from autotrader.clients.pandascore import PandaScoreClient
-from autotrader.storage.config import TradingConfig
+from autotrader.storage.config import PrematchSettings
 from autotrader.storage.state import Store
 from autotrader.trading.discovery import (
     DISCOVERY_WINDOW_BUFFER_MINUTES,
@@ -32,7 +32,7 @@ class MarketScanResult:
 
     def to_item(self, scanned_at: str) -> dict:
         """DynamoDB-storable form: floats become Decimal (boto3's resource
-        API rejects native float), same convention as TradingConfig.to_item."""
+        API rejects native float), for storage."""
         item = {**asdict(self), "scanned_at": scanned_at}
         for key, value in item.items():
             if isinstance(value, float):
@@ -66,7 +66,7 @@ def scan_markets(
     pandascore_client: PandaScoreClient,
     store: Store,
     series_ticker: str,
-    config: TradingConfig,
+    config: PrematchSettings,
 ) -> list[MarketScanResult]:
     """Evaluates every currently open Kalshi event for the series against
     the current filters, not just ones that have already entered the

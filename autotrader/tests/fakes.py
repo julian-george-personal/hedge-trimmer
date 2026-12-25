@@ -6,7 +6,6 @@ from decimal import Decimal
 import requests
 
 from autotrader.orders.timeutil import to_iso
-from autotrader.storage.config import load_config, save_config
 from autotrader.storage.state import Store
 
 EVENT = "KXCS2GAME-26DEC19AAABBB"
@@ -76,11 +75,6 @@ def make_store() -> Store:
     store = Store.__new__(Store)
     store.table = FakeTable()
     return store
-
-
-def configure(store, **changes):
-    save_config(store, load_config(store).with_updates(**changes))
-    return load_config(store)
 
 
 def market(ticker, competitor, name, **changes):

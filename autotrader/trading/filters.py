@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
 from autotrader.clients.kalshi import KalshiClient
-from autotrader.storage.config import TradingConfig
+from autotrader.storage.config import PrematchSettings
 
 
 @dataclass
@@ -55,7 +55,7 @@ def _assign_side(candidate: dict, prices: list[float], side: str) -> int:
     return underdog_index if side == "underdog" else overdog_index
 
 
-def evaluate_candidate(kalshi_client: KalshiClient, candidate: dict, config: TradingConfig) -> FilterResult:
+def evaluate_candidate(kalshi_client: KalshiClient, candidate: dict, config: PrematchSettings) -> FilterResult:
     """Fetches live quotes for both sides of a candidate event and checks
     them against the configured side/volume/win-prob filters. `win_prob` is
     the chosen side's current price used as the live proxy for "win

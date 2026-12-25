@@ -1,6 +1,10 @@
 name: Autotrader Docker Image CI
 
 on:
+  pull_request:
+    paths:
+      - "autotrader/**"
+      - ".github/workflows/autotrader-docker-image.yml"
   push:
     branches: ["main"]
     paths:
@@ -11,7 +15,20 @@ env:
   IMAGE_NAME: "hedge-trimmer-autotrader"
 
 jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r autotrader/requirements.txt
+      - run: python -m autotrader.configuration
+      - run: python -m unittest discover -s autotrader -t .
+
   build:
+    if: github.event_name == 'push'
+    needs: validate
     runs-on: ubuntu-latest
 
     steps:

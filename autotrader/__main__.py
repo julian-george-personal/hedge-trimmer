@@ -4,13 +4,10 @@ import sys
 import threading
 
 from autotrader.clients.kalshi import KalshiClient
-from autotrader.clients.pandascore import PandaScoreClient
+from autotrader.configuration import load_config
+from autotrader.orders.engine import ACTIVE_STATUSES
 from autotrader.storage.state import Store
-from autotrader.strategies.favorite_rebound.strategy import FavoriteReboundStrategy
-from autotrader.strategies import STRATEGY_LABELS
-from autotrader.strategies.map_one_fade.feed import KalshiLiveDataFeed
-from autotrader.strategies.map_one_fade.strategy import MapOneFadeStrategy
-from autotrader.strategies.prematch import PrematchStrategy
+from autotrader.strategies.registry import STRATEGIES
 from autotrader.trading.loop import Runner
 from autotrader.web.server import serve
 
@@ -32,42 +29,22 @@ def _require_env() -> dict[str, str]:
         sys.exit(f"autotrader: missing required environment variables: {', '.join(missing)}")
     return env
 
-def _prematch_runner(env: dict[str, str], series_ticker: str, aws_region: str) -> Runner:
-    store = Store(env["DYNAMO_TABLE_NAME"], region_name=aws_region)
-    strategy = PrematchStrategy(
-        KalshiClient(env["KALSHI_KEY_ID"], env["KALSHI_PRIVATE_KEY_PEM"]),
-        PandaScoreClient(env["PANDASCORE_TOKEN"]),
-        store,
-        series_ticker,
-    )
-    return Runner(store, [strategy], log_summary=True)
-
-
-def _map_fade_runner(env: dict[str, str], series_ticker: str, aws_region: str) -> Runner:
-    client = KalshiClient(env["KALSHI_KEY_ID"], env["KALSHI_PRIVATE_KEY_PEM"])
-    store = Store(env["DYNAMO_TABLE_NAME"], region_name=aws_region)
-    return Runner(store, [MapOneFadeStrategy(client, store, KalshiLiveDataFeed(client), series_ticker)])
-
-
-def _favorite_rebound_runner(env: dict[str, str], series_ticker: str, aws_region: str) -> Runner:
-    client = KalshiClient(env["KALSHI_KEY_ID"], env["KALSHI_PRIVATE_KEY_PEM"])
-    store = Store(env["DYNAMO_TABLE_NAME"], region_name=aws_region)
-    return Runner(store, [FavoriteReboundStrategy(client, store, series_ticker)])
-
-
 def _reserve_existing_live_events(store: Store) -> None:
     """Protect positions created before match reservations were introduced."""
     for position in store.list_positions():
         if position.get("status") == "open" and not position.get("dry_run"):
             store.claim_live_event(position["PK"].removeprefix("POSITION#"), "prematch")
-    for strategy in STRATEGY_LABELS:
+    for strategy, definition in STRATEGIES.items():
+        if not definition.records_signals:
+            continue
         for record in store.list_signals(strategy):
-            if record.get("mode") == "live" and record.get("status") in ("submitting", "resting", "holding", "unconfirmed"):
+            if record.get("mode") == "live" and record.get("status") in ACTIVE_STATUSES:
                 store.claim_live_event(record["event_ticker"], record["strategy"])
 
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    config = load_config()
     env = _require_env()
     series_ticker = os.environ.get("KALSHI_SERIES_TICKER", "KXCS2GAME")
     aws_region = os.environ.get("AWS_REGION", "us-east-1")
@@ -82,16 +59,14 @@ def main() -> None:
     )
 
     _reserve_existing_live_events(Store(env["DYNAMO_TABLE_NAME"], region_name=aws_region))
-    runners = {
-        "autotrader-prematch": _prematch_runner(env, series_ticker, aws_region),
-        "autotrader-map-fade": _map_fade_runner(env, series_ticker, aws_region),
-        "autotrader-favorite-rebound": _favorite_rebound_runner(env, series_ticker, aws_region),
-    }
-    for name, runner in runners.items():
+    for name, definition in STRATEGIES.items():
+        client = KalshiClient(env["KALSHI_KEY_ID"], env["KALSHI_PRIVATE_KEY_PEM"])
+        store = Store(env["DYNAMO_TABLE_NAME"], region_name=aws_region)
+        runner = Runner(definition.build(client, store, series_ticker, env), config[name])
         threading.Thread(target=runner.run, daemon=True, name=name).start()
 
     web_store = Store(env["DYNAMO_TABLE_NAME"], region_name=aws_region)
-    serve(web_store, env["BASIC_AUTH_USERNAME"], env["BASIC_AUTH_PASSWORD"], port)
+    serve(web_store, config, env["BASIC_AUTH_USERNAME"], env["BASIC_AUTH_PASSWORD"], port)
 
 
 if __name__ == "__main__":
