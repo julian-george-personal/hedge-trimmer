@@ -1,0 +1,10 @@
+Frozen 2026-12-24 before any look at KXCS2TOTALMAPS or KXCS2MAP quotes from 2026-11-26 on.
+Primary: KXCS2TOTALMAPS over 2.5 maps, BO3, break after map one.
+From ceil((map1_end+90)/60)*60 until map two starts, each minute with spread >= 6c: post YES buy at bid+1 and
+YES sell at ask-1, one contract, cancelled after one minute, inventory within +-1, leftovers held to settlement.
+Fill only if the next minute trades strictly through our price. Zero maker fee.
+Discovery (partial, before October): +2.34 (0.54, 4.11), mark-to-mid +1.44 (0.99, 1.93).
+Development (Oct 30 - Nov 25):       +2.71 (1.00, 4.57), mark-to-mid +1.69 (1.16, 2.24), 5/5 weeks.
+Secondary: same rule over all three books (map-two loser, map-two winner, total maps).
+Pass for primary: net CI above zero AND mark-to-mid CI above zero with a trade 1c further through.
+Context: sixth rule family tested today.

@@ -1,6 +1,6 @@
 # Strategy research
 
-This directory records trading hypotheses and the evidence needed to evaluate them. Use [template.md](template.md) for each candidate and keep a dated record of all variants examined, including failures. [cs2-map-one.md](cs2-map-one.md) records the current lead and [valorant-map-one.md](valorant-map-one.md) the same rule on Valorant. [tried.md](tried.md) lists every strategy examined so far.
+This directory records trading hypotheses and the evidence needed to evaluate them. Use [template.md](template.md) for each candidate and keep a dated record of all variants examined, including failures. [cs2-map-one.md](cs2-map-one.md) records the current lead, [cs2-map-break-quotes.md](cs2-map-break-quotes.md) the newest candidate and [valorant-map-one.md](valorant-map-one.md) the same rule on Valorant. [tried.md](tried.md) lists every strategy examined so far.
 
 ## Strategy log
 
@@ -39,7 +39,10 @@ workflow below to every candidate.
 4. **Validation on fresh data.** Record failed variants and any filters chosen
    after seeing results. Freeze the rule and success criteria before testing
    on untouched later data. If the search already used that period, collect
-   fresh paper trades. Label exploratory results clearly.
+   fresh paper trades. Label exploratory results clearly. For CS2, require
+   the edge to hold from October 2026 on: map-one losers
+   [stopped being overpriced](tried.md#map-one-losers-stopped-being-overpriced-in-october)
+   then, and earlier results mislead.
 
 Lead the comparison with consistency and trading frequency. Show winning
 trades over filled trades and profitable weeks over all complete weeks,

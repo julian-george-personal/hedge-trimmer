@@ -1,0 +1,6 @@
+Shared-inventory map-break market making across total maps, map-two loser, map-two winner.
+Primary: spread >= 6c, shared cap 1 contract of map-two-loser exposure, base fill proxy (print strictly through), start 90s after map one, stop at map two start.
+Pass: conf2 net per match day-clustered 95% CI above zero. Also report 1c-further-through and one-minute-stale quotes.
+Caveat: conf2 was already viewed for the unshared version, so this is not a clean unseen test.
+Added after conf2 (+2.44, CI -0.77 to 6.12, FAIL) and BEFORE any look at October side-market quotes:
+October ("unfetched" label) is a genuinely unseen test of the same primary rule. Same pass mark.

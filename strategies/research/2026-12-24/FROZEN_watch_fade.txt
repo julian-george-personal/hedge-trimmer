@@ -1,0 +1,8 @@
+Frozen 2026-12-24 before any October-December look at delayed-widening entries.
+Market: KXCS2GAME BO3. Team = map-one loser, spread < 4c at the live decision minute ceil((map1_end+30)/60)*60.
+Signal: first later minute, up to 10 minutes on, whose latest quote has spread >= 4c.
+Order: one minute after the signal, sell YES at the then-current ask-1 (any spread), 10 min expiry,
+strict through-price fill, hold to settlement, zero maker fee.
+Discovery: 551 signals, 421 fills, +5.58 (2.87, 8.28), 14/15 weeks.
+Pass: October-December net per signal > 0 with day-clustered 95% CI lower bound > 0.
+Context: this is the fourth rule family frozen today (fair value, leader dip primary and secondary, this).

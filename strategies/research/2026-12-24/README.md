@@ -25,5 +25,19 @@ Order of use:
    `ladder.py` tries other limit prices and expiries; `overlap.py` counts
    matches where both live strategies signal.
 
-`FROZEN_map_two_equalizer.txt` is the rule frozen before its
-October–December test.
+5. CS2 search of 2026-12-24 to 25. Match market, `disc` before October and
+   `conf` after: `fair_value.py`, `fair_rules.py`, `inplay.py`,
+   `leader_dip.py`, `elo.py`, `watch_fade.py`, `monthly_bias.py`,
+   `break_maker.py`, `break_mm.py`. Map-two and total-maps markets:
+   `side_markets.py` lists them, `fetch_side.py recent|history|october GAP`
+   downloads candles at Kalshi's published rate, `side_lib.py` holds the
+   shared loading and scoring, then `side_fade.py`, `side_arb.py`,
+   `cross_book.py`, `totals_pre.py`, `early_map2_mm.py` and the `break_mm_*`
+   scripts. The candidate is `break_mm_clock.py`; `clock_tables.py` prints
+   its weekly and size tables, `clock_benchmark.py` compares it with the live
+   fade and `clock_overlap.py` splits profit by leftover position. `break_mm_exit.py` peeks at the map-two start
+   time, so its "late" rows are not tradable. Side-market periods: `disc`
+   before October 1, `unfetched` October, `dev2` October 30 – November 25,
+   `conf2` November 26 – December 24.
+
+Each `FROZEN_*.txt` is a rule written down before its test period was run.

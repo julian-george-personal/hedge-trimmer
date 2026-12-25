@@ -1,0 +1,7 @@
+Frozen 2026-12-24 before running this rule on October-December.
+Known beforehand: the unconditional equalizer fade was +0.41c in October-December.
+Market: KXCS2GAME BO3. p solves pre-match mid (5 min before start) = p^2(3-2p).
+Rule B: map two ends 1-1. Team = map-two winner. Quote at ceil((map2_end+30)/60)*60, any spread.
+Sell YES at ask-1 only if (ask-1) - 100p >= 5. Expires 10 min, strict through-price fill, hold to settlement.
+Pass: net per signal > 0 with day-clustered 95% CI lower bound > 0, and net > 0 at 90 s delay.
+Rule A (0-1 loser, spread < 4c, limit >= 100p^2) already failed discovery (+2.76, CI includes 0).

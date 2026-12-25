@@ -1,0 +1,8 @@
+Frozen 2026-12-25 before any analysis of October side-market quotes (download in progress, outcome not inspected).
+Rule: BO3. From 90s after map one ends (rounded up to the minute), each minute with spread >= 6c in total maps over 2.5,
+map-two winner (loser of map one) and map-two winner (winner of map one): bid+1 buy and ask-1 sell, 1 contract, one shared
+exposure cap of 1 contract. After 6 minutes quote only orders that reduce exposure. Stop when map two starts. Hold leftovers.
+Command: python break_mm_clock.py unfetched ; row through=0, open_min=6.
+PASS = net per match CI above zero over ALL October matches, evaluated once the whole month is downloaded.
+Secondary, reported regardless: through=1; LAG=2; quotes one minute stale (STALE=1).
+How chosen: the reduce-only idea and 6 minutes were picked after seeing disc, dev2 and conf2, so those are not evidence.
