@@ -58,6 +58,26 @@ Cents per match quoted, 95% interval resampled by day.
 - Allowing 3 or 5 contracts raised profit from October on only to $46.90 and
   $43.92, because each quote is still one contract. Larger quotes are untested.
 
+## Consistency
+
+The backtest was profitable in 24 of 27 calendar weeks from late June to
+December 24. The losing weeks were −$0.46 (July 20), −$0.38 (August 3) and
+−$1.63 (December 7). Weeks before October cover about a quarter of matches
+and lack one of the three books.
+
+From October on (1,942 matches, 714 traded), under harsher assumptions:
+
+| Assumption | Net profit | Per match | Profitable weeks | Without its 5 best days |
+| --- | --- | --- | --- | --- |
+| Base | +$37.80 | +1.95¢ (1.03 to 2.85) | 12 / 13 | +$24.19 |
+| Trade 1¢ further past our price | +$24.21 | +1.25¢ (0.46 to 2.06) | 10 / 13 | +$12.84 |
+| Quotes one minute old | +$21.69 | +1.13¢ (0.24 to 2.03) | 12 / 13 | +$11.29 |
+| Both | +$9.21 | +0.48¢ (−0.27 to 1.25) | 8 / 13 | −$1.09 |
+
+Profitable days: 67%. The average winning match made 22¢, the average losing
+match lost 32¢, and the worst lost 89¢. With both penalties the edge is no
+longer reliable, so real fill quality decides whether this works.
+
 ## How the rule was chosen
 
 The rule and pass mark were written down in
