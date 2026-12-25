@@ -1,6 +1,15 @@
 # Strategy research
 
-This directory records trading hypotheses and the evidence needed to evaluate them. Use [template.md](template.md) for each candidate and keep a dated record of all variants examined, including failures. [cs2-map-one.md](cs2-map-one.md) records the current lead.
+This directory records trading hypotheses and the evidence needed to evaluate them. Use [template.md](template.md) for each candidate and keep a dated record of all variants examined, including failures. [cs2-map-one.md](cs2-map-one.md) records the current lead. [tried.md](tried.md) lists every strategy examined so far.
+
+## Strategy log
+
+Before a search, read [tried.md](tried.md) and skip anything rejected there
+unless its revisit condition is met. After a search, add every idea tested,
+including failures and variants abandoned early: the rule in a sentence, the
+period and sample, the result, the verdict, and what would justify looking
+again. Update the summary table and the status of existing entries, and
+commit the log with the rest of the search's findings.
 
 ## Search priorities
 
