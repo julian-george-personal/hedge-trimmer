@@ -2,7 +2,8 @@
 
 A running record of every strategy idea examined, including failures, so a
 new search can skip dead ends. Read it before choosing candidates and add to
-it after every search (see [README](README.md#strategy-log)).
+it after every search (see [README](README.md#strategy-log)). Scripts from
+each search are kept under [research/](research/).
 
 Each entry gives the rule in a sentence, the evidence, and the condition
 that would justify looking again. Results are historical simulations unless
@@ -15,6 +16,7 @@ full-match winner (`KXCS2GAME`) and amounts are cents per contract.
 | --- | --- | --- | --- |
 | [Map-one loser fade, passive](#map-one-loser-fade-passive) | live | 2026-12-24 | Lead; paper test continuing |
 | [Favorite rebound](#favorite-rebound) | live | 2026-12-24 | Exploratory; filter chosen after results |
+| [Valorant map-one loser fade](#valorant-map-one-loser-fade) | confirmation | 2026-12-24 | Frozen CS2 rule positive on fresh markets; marginal |
 | [Pre-match price band with stop-loss and take-profit](#pre-match-price-band-with-stop-loss-and-take-profit) | retired | 2026-12 | Break-even before fees, loss after |
 | [Generic dip buying](#generic-dip-buying) | rejected | 2026-12 | Loses after fees; drop adds nothing |
 | [Rebound on all teams, not only favorites](#rebound-on-all-teams-not-only-favorites) | rejected | 2026-12-24 | 39% wins; underdog part roughly flat |
@@ -25,6 +27,11 @@ full-match winner (`KXCS2GAME`) and amounts are cents per contract.
 | [Pre-match passive NO inside the spread](#pre-match-passive-no-inside-the-spread) | rejected | 2026-12 | Failed frozen test; adverse selection |
 | [Generic momentum, reversal and trade pressure](#generic-momentum-reversal-and-trade-pressure) | rejected | 2026-12 | No candidate |
 | [Map-two rebound](#map-two-rebound) | rejected | 2026-12-24 | Weaker than favorite rebound |
+| [Dota 2 map-one loser fade](#dota-2-map-one-loser-fade) | rejected | 2026-12-24 | Frozen CS2 rule flat |
+| [Favorite rebound in Valorant and Dota 2](#favorite-rebound-in-valorant-and-dota-2) | rejected | 2026-12-24 | Few signals, negative |
+| [Map-two equalizer fade](#map-two-equalizer-fade) | rejected | 2026-12-24 | Failed frozen October–December test |
+| [Map-one winner's book as a fade add-on](#map-one-winners-book-as-a-fade-add-on) | rejected | 2026-12-24 | Negative October–December |
+| [Buying the winner after the match result](#buying-the-winner-after-the-match-result) | rejected | 2026-12-24 | Price already 99–100¢ |
 | [Match-start detection from candles](#match-start-detection-from-candles) | abandoned | 2026 | Candle data too unreliable |
 | [Favorite down 0–3 in rounds](#favorite-down-03-in-rounds) | idea | 2026-12 | Untested; needs round-level data |
 
@@ -54,7 +61,68 @@ profitable weeks, at about 5 fills a week. Its losing weeks never overlapped
 the map-one fade's. Needs fresh data before it is trusted. Live since
 2026-12-24 at $1 per match.
 
+## Candidates
+
+### Valorant map-one loser fade
+
+The CS2 map-one fade, unchanged, on Kalshi Valorant best-of-three
+(`KXVALORANTGAME`). 2026-06-17 to 12-20: 452 signals, 288 fills, 75% winning
+fills, +3.49¢ per signal (95% interval +0.14¢ to +6.65¢), 17 of 27 weeks
+profitable, about 11 fills a week. With a 90 s delay or Kalshi's map-market
+clock the interval includes zero. Full record:
+[valorant-map-one.md](valorant-map-one.md). Next step is a forward paper
+test.
+
 ## Rejected and retired
+
+### Dota 2 map-one loser fade
+
+The CS2 map-one fade, unchanged, on `KXDOTA2GAME`, 2026-06-17 to 12-24: 501
+signals, 235 fills, 72% winning fills, +0.14¢ per signal (−2.49¢ to
++2.68¢), 16 of 28 weeks profitable. Positive only from October.
+**Revisit only if** a Dota-specific reason for map-one overreaction appears.
+
+### Favorite rebound in Valorant and Dota 2
+
+The production favorite-rebound signal code, unchanged, on Valorant and
+Dota 2 candles, June–December. Valorant: 35 signals, 23 fills, 52% winning,
+−2.46¢ per signal. Dota 2: 37 signals, 23 fills, 57% winning, −1.57¢. The
+same replay on CS2 gave 190 signals, 75% winning, +11.15¢, consistent with
+the original research.
+**Revisit only if** favorite rebound passes its CS2 paper test and these
+markets gain volume.
+
+### Map-two equalizer fade
+
+In a CS2 best-of-three at 1–1 after map two, post a NO bid one cent inside
+the ask of the team that just equalized (spread at least 4¢, quote 30 s
+after map end, 10 minutes, hold). Discovery June–September: 428 signals,
++4.83¢ per signal (+1.42¢ to +8.08¢), 53% winning fills. Frozen before the
+October–December test, which gave 403 signals, +0.41¢ (−3.82¢ to +4.68¢),
+and −1.40¢ with a 90 s delay. Backing the map-two loser on its own book:
++2.99¢ in discovery, −1.82¢ after. Contracts near 50¢ also make a 75% win
+rate impossible.
+**Revisit only if** combined with a round-level or veto signal.
+
+### Map-one winner's book as a fade add-on
+
+When the CS2 map-one loser's spread is under 4¢, bid YES one cent above the
+bid on the winner's market if its spread is at least 4¢. Economically the
+same bet as the fade, on another order book, to add frequency. June–September:
+289 extra orders, +1.85¢ per signal (−1.07¢ to +4.65¢). October–December:
+219, −0.79¢ (−4.48¢ to +2.89¢). The later period was viewed without a
+formal freeze.
+**Revisit only if** the fade's paper test shows its 4¢ minimum is too strict.
+
+### Buying the winner after the match result
+
+Buy the CS2 winner's YES just after the match ends, before settlement. At
+the PandaScore match end the winner's ask was already 100¢ (no offer) or
+99¢ in 98% of 5,874 matches, and the market had repriced in the preceding
+minutes. The 33 matches with an ask below 97¢ afterwards were mostly
+PandaScore end-time errors.
+**Revisit only if** a sub-minute result feed beats the market, which would
+mean competing on speed.
 
 ### Pre-match price band with stop-loss and take-profit
 
