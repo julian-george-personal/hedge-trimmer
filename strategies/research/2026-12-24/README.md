@@ -21,7 +21,9 @@ Order of use:
    production favorite-rebound signal on any series' candles.
 
 4. CS2 follow-up: `split.py` splits the map-one fade by tier and pre-match
-   price; `exit.py` compares holding with a taker exit at map-two start.
+   price; `exit.py` compares holding with a taker exit at map-two start;
+   `ladder.py` tries other limit prices and expiries; `overlap.py` counts
+   matches where both live strategies signal.
 
 `FROZEN_map_two_equalizer.txt` is the rule frozen before its
 October–December test.

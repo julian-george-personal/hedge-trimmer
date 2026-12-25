@@ -29,6 +29,8 @@ full-match winner (`KXCS2GAME`) and amounts are cents per contract.
 | [Map-two rebound](#map-two-rebound) | rejected | 2026-12-24 | Weaker than favorite rebound |
 | [Map-one fade filtered by tier or pre-match price](#map-one-fade-filtered-by-tier-or-pre-match-price) | rejected | 2026-12-24 | No subgroup beats the plain rule in both periods |
 | [Map-one fade with exit at map-two start](#map-one-fade-with-exit-at-map-two-start) | rejected | 2026-12-24 | Exit loses ~3¢; hold to settlement |
+| [Map-one fade limit price and expiry variants](#map-one-fade-limit-price-and-expiry-variants) | rejected | 2026-12-24 | Live settings (ask − 1, 10 min, spread ≥ 4) already best |
+| [Map-one fade yielding to favorite rebound](#map-one-fade-yielding-to-favorite-rebound) | idea | 2026-12-24 | 19 conflicts; too few to act on |
 | [Dota 2 map-one loser fade](#dota-2-map-one-loser-fade) | rejected | 2026-12-24 | Frozen CS2 rule flat |
 | [Favorite rebound in Valorant and Dota 2](#favorite-rebound-in-valorant-and-dota-2) | rejected | 2026-12-24 | Few signals, negative |
 | [Map-two equalizer fade](#map-two-equalizer-fade) | rejected | 2026-12-24 | Failed frozen October–December test |
@@ -80,6 +82,18 @@ clock the interval includes zero. Full record:
 a forward paper test.
 
 ## Rejected and retired
+
+### Map-one fade limit price and expiry variants
+
+The live CS2 map-one fade with the YES sell limit at ask − 1, ask, ask + 2 or
+ask + 5, expiring after 10 or 30 minutes, with minimum spread 2¢ or 4¢.
+The live settings (ask − 1, 10 minutes, spread at least 4¢) gave +4.55¢ per
+signal before October and +2.94¢ (interval +0.69¢ to +5.19¢) in
+October–December, the best of any variant in the later period. A 30-minute
+expiry raised fills from about 55% to 75–80% but not profit (+2.84¢ later).
+Higher limits fill less and earn less; a 2¢ minimum spread roughly halves
+profit per signal.
+**Revisit only if** forward paper data shows fills much below the 55% proxy.
 
 ### Map-one fade filtered by tier or pre-match price
 
@@ -239,6 +253,17 @@ unreliable for match-timing features.
 **Revisit only if** a timestamped live feed replaces candles.
 
 ## Ideas not yet tested
+
+### Map-one fade yielding to favorite rebound
+
+The autotrader takes only one position per match, whichever strategy signals
+first. Replaying both on CS2 (June–December), 62 matches got both signals.
+In 43 they backed the same side; in 19 the map-one fade would sell the team
+favorite rebound buys. In those 19 the fade averaged −21¢ per signal and the
+rebound +12¢, and the fade signalled first in about half. A rule letting
+rebound take precedence (e.g. skip the fade on a pre-match favorite still
+inside the rebound window) might help, but 19 matches is far too few.
+**Test when** the live logs hold 50 or more such conflicts.
 
 ### Favorite down 0–3 in rounds
 
