@@ -1,6 +1,7 @@
 # Valorant map-one loser fade, passive
 
-**Status:** confirmation (historical, frozen rule on new markets)
+**Status:** parked, as research is CS2-only for now (historical, frozen
+rule on new markets)
 **Owner and date:** research agent, 2026-12-24
 **Market and contract:** Kalshi Valorant full-match winner (`KXVALORANTGAME`),
 best-of-three

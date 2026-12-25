@@ -20,5 +20,8 @@ Order of use:
    `weekly.py` (weekly comparison with CS2); `xrebound.py` runs the
    production favorite-rebound signal on any series' candles.
 
+4. CS2 follow-up: `split.py` splits the map-one fade by tier and pre-match
+   price; `exit.py` compares holding with a taker exit at map-two start.
+
 `FROZEN_map_two_equalizer.txt` is the rule frozen before its
 October–December test.

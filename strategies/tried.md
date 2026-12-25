@@ -16,7 +16,7 @@ full-match winner (`KXCS2GAME`) and amounts are cents per contract.
 | --- | --- | --- | --- |
 | [Map-one loser fade, passive](#map-one-loser-fade-passive) | live | 2026-12-24 | Lead; paper test continuing |
 | [Favorite rebound](#favorite-rebound) | live | 2026-12-24 | Exploratory; filter chosen after results |
-| [Valorant map-one loser fade](#valorant-map-one-loser-fade) | confirmation | 2026-12-24 | Frozen CS2 rule positive on fresh markets; marginal |
+| [Valorant map-one loser fade](#valorant-map-one-loser-fade) | parked | 2026-12-24 | Positive but marginal; research is CS2-only for now |
 | [Pre-match price band with stop-loss and take-profit](#pre-match-price-band-with-stop-loss-and-take-profit) | retired | 2026-12 | Break-even before fees, loss after |
 | [Generic dip buying](#generic-dip-buying) | rejected | 2026-12 | Loses after fees; drop adds nothing |
 | [Rebound on all teams, not only favorites](#rebound-on-all-teams-not-only-favorites) | rejected | 2026-12-24 | 39% wins; underdog part roughly flat |
@@ -27,6 +27,8 @@ full-match winner (`KXCS2GAME`) and amounts are cents per contract.
 | [Pre-match passive NO inside the spread](#pre-match-passive-no-inside-the-spread) | rejected | 2026-12 | Failed frozen test; adverse selection |
 | [Generic momentum, reversal and trade pressure](#generic-momentum-reversal-and-trade-pressure) | rejected | 2026-12 | No candidate |
 | [Map-two rebound](#map-two-rebound) | rejected | 2026-12-24 | Weaker than favorite rebound |
+| [Map-one fade filtered by tier or pre-match price](#map-one-fade-filtered-by-tier-or-pre-match-price) | rejected | 2026-12-24 | No subgroup beats the plain rule in both periods |
+| [Map-one fade with exit at map-two start](#map-one-fade-with-exit-at-map-two-start) | rejected | 2026-12-24 | Exit loses ~3¢; hold to settlement |
 | [Dota 2 map-one loser fade](#dota-2-map-one-loser-fade) | rejected | 2026-12-24 | Frozen CS2 rule flat |
 | [Favorite rebound in Valorant and Dota 2](#favorite-rebound-in-valorant-and-dota-2) | rejected | 2026-12-24 | Few signals, negative |
 | [Map-two equalizer fade](#map-two-equalizer-fade) | rejected | 2026-12-24 | Failed frozen October–December test |
@@ -61,7 +63,10 @@ profitable weeks, at about 5 fills a week. Its losing weeks never overlapped
 the map-one fade's. Needs fresh data before it is trusted. Live since
 2026-12-24 at $1 per match.
 
-## Candidates
+## Parked
+
+Positive results set aside because research is limited to CS2 for now
+(decided 2026-12-24).
 
 ### Valorant map-one loser fade
 
@@ -70,10 +75,33 @@ The CS2 map-one fade, unchanged, on Kalshi Valorant best-of-three
 fills, +3.49¢ per signal (95% interval +0.14¢ to +6.65¢), 17 of 27 weeks
 profitable, about 11 fills a week. With a 90 s delay or Kalshi's map-market
 clock the interval includes zero. Full record:
-[valorant-map-one.md](valorant-map-one.md). Next step is a forward paper
-test.
+[valorant-map-one.md](valorant-map-one.md).
+**Revisit only if** research widens beyond CS2; the next step would then be
+a forward paper test.
 
 ## Rejected and retired
+
+### Map-one fade filtered by tier or pre-match price
+
+The live CS2 map-one fade, split by PandaScore tier, by whether the map-one
+loser was the pre-match favorite, and by pre-match price band (30 s delay,
+spread at least 4¢). Discovery (before 2026-10-01) and October–December
+showed no subgroup clearly better than the whole: tier d +5.42¢ then +3.28¢
+per signal, tier c +2.37¢ then +2.59¢ (intervals include zero); loser was
+underdog +4.76¢ then +2.55¢, loser was favorite +3.83¢ then +4.51¢. Bands
+ranked differently in each period. Filtering would cut volume without a
+reliable gain.
+**Revisit only if** a filter is proposed on a mechanism and frozen before
+testing on new months.
+
+### Map-one fade with exit at map-two start
+
+Instead of holding a filled map-one fade to settlement, buy back as a taker
+at map-two start (or five minutes in). Filled fades: discovery 484, hold
++8.14¢ vs exit −3.33¢; October–December 436, hold +4.56¢ vs exit −3.03¢.
+The mid moves only about 1¢ our way by map two, so the edge is realised at
+settlement and the exit just pays spread and fee.
+**Revisit only if** a passive exit or an in-play stop is proposed.
 
 ### Dota 2 map-one loser fade
 

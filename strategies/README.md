@@ -14,6 +14,9 @@ and commit them with the log.
 
 ## Search priorities
 
+Research is limited to CS2 markets, where the trader has domain experience
+(decided 2026-12-24). Other esports are out of scope unless the user asks.
+
 When asked to find more strategies, use these priorities in descending order.
 They guide which ideas to pursue and how to rank them. Apply the research
 workflow below to every candidate.
