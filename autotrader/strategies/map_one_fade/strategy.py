@@ -23,7 +23,7 @@ HEARTBEAT_SECONDS = 300
 
 def is_running(config: TradingConfig) -> bool:
     """Selected on the dashboard and started."""
-    return config.enabled and config.strategy == MapOneFadeStrategy.name
+    return config.enabled and config.selects(MapOneFadeStrategy.name)
 
 
 def is_live_mode(config: TradingConfig) -> bool:
@@ -59,7 +59,7 @@ class MapOneFadeStrategy:
     # -- discovery ---------------------------------------------------------
 
     def wants_entries(self, config: TradingConfig) -> bool:
-        return config.strategy == self.name or config.map_fade_collect_paper
+        return config.selects(self.name) or config.map_fade_collect_paper
 
     def discover(self, config: TradingConfig, run_scan: bool) -> None:
         now = self.clock()

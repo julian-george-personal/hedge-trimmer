@@ -24,6 +24,8 @@ _CONTROL_ACTIONS = {
 
 def _config_updates_from_fields(current, fields: dict) -> dict:
     updates = {}
+    if "strategy_controls" in fields:
+        updates["active_strategies"] = [name for name in STRATEGY_LABELS if fields.get(f"active_{name}") == "on"]
     for field in (
         "side",
         "bet_per_match_dollars",
@@ -52,6 +54,8 @@ def _config_updates_from_fields(current, fields: dict) -> dict:
             updates[field] = fields[field] if isinstance(current_value, str) else float(fields[field])
     if updates.get("strategy", current.strategy) not in STRATEGY_LABELS:
         del updates["strategy"]
+    if "strategy" in updates and "strategy_controls" not in fields:
+        updates["active_strategies"] = None
     return updates
 
 

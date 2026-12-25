@@ -16,6 +16,14 @@ class ControlsTest(StrategyTestCase):
     def test_unknown_strategy_is_ignored(self):
         self.assertNotIn("strategy", self.updates(strategy="nope"))
 
+    def test_multiple_selections_and_legacy_migration(self):
+        self.assertTrue(self.config.selects("map_one_fade"))
+        updates = self.updates(strategy_controls="present", active_prematch="on", active_map_one_fade="on")
+        config = self.config.with_updates(**updates)
+        self.assertTrue(config.selects("prematch"))
+        self.assertTrue(config.selects("map_one_fade"))
+        self.assertEqual(self.updates(strategy_controls="present")["active_strategies"], [])
+
     def test_paper_collects_while_the_armed_trader_is_stopped(self):
         """The production setup: armed, stopped, pre-match selected."""
         self.config = self.config.with_updates(strategy="prematch", enabled=False, armed=True)

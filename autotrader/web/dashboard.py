@@ -120,8 +120,9 @@ _PAGE = """<!doctype html>
 <form method="post" action="/config">
   <div class="row">
     <div>
-      <label>Strategy</label>
-      <select name="strategy">{strategy_options}</select>
+      <label>Active strategies</label>
+      <input type="hidden" name="strategy_controls" value="present">
+      {strategy_options}
     </div>
   </div>
   <div class="row">
@@ -179,7 +180,7 @@ _PAGE = """<!doctype html>
     </div>
   </div>
   <p class="hint">Map-one fade uses only the bet size above, plus these. Background paper trading runs even while the
-  trader is stopped. Real orders need the strategy selected and started, "Live when armed", <em>and</em> the armed
+  trader is stopped. Real orders need the strategy active and started, "Live when armed", <em>and</em> the armed
   switch.</p>
   <div class="row">
     <div>
@@ -552,7 +553,7 @@ def render_dashboard(
     )
     return _PAGE.format(
         strategy_options="".join(
-            f'<option value="{name}" {"selected" if config.strategy == name else ""}>{html.escape(label)}</option>'
+            f'<label><input type="checkbox" name="active_{name}" {"checked" if config.selects(name) else ""}> {html.escape(label)}</label>'
             for name, label in STRATEGY_LABELS.items()
         ),
         map_fade_collect_on="selected" if config.map_fade_collect_paper else "",
