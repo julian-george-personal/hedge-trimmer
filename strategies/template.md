@@ -4,6 +4,21 @@
 **Owner and date:**
 **Market and contract:**
 
+## Comparison with the benchmark
+
+Use the [search priorities](README.md#search-priorities). Fill in a separate
+table for each evidence type (historical, paper or live). Record the dates,
+week boundaries, sizing and fill assumptions shared by both rows.
+
+| Strategy | Wins / fills | Profitable / total weeks | Fills per week | Inactive weeks | Net profit | Worst week | Max drawdown |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Candidate | | | | | | | |
+| Benchmark | | | | | | | |
+
+- Net profit per eligible signal for passive versus immediate entry:
+- Result for comparable opportunities without the trigger:
+- Which findings came from discovery, and which held up on fresh data?
+
 ## Thesis
 
 - Mechanism and strongest alternative explanation:

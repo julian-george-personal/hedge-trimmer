@@ -1,5 +1,10 @@
 # hedge-trimmer
 
+## Strategy research
+
+For strategy searches and comparisons, follow the
+[ranked priorities and research workflow](strategies/README.md).
+
 ## Running the app
 
 ```
