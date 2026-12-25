@@ -48,7 +48,12 @@ class PaperBroker:
     def place(self, order: dict) -> Placement:
         book = parse_orderbook(self.client.get_orderbook(order["ticker"]))
         price = order["yes_price_cents"]
-        if book.best_bid is not None and price <= book.best_bid:
+        side = order.get("book_side", "ask")
+        if side not in ("ask", "bid"):
+            raise ValueError("invalid book side")
+        if (side == "ask" and book.best_bid is not None and price <= book.best_bid) or (
+            side == "bid" and book.best_ask is not None and price >= book.best_ask
+        ):
             return Placement("rejected", "post_only_would_cross")
         now = self.clock()
         return Placement(
@@ -56,7 +61,7 @@ class PaperBroker:
             updates={
                 "placed_at": to_iso(now),
                 "effective_at": to_iso(now + timedelta(seconds=PAPER_ACK_LATENCY_SECONDS)),
-                "queue_ahead": book.ask_depth_at(price),
+                "queue_ahead": book.ask_depth_at(price) if side == "ask" else book.bid_depth_at(price),
             },
         )
 
@@ -71,7 +76,7 @@ class PaperBroker:
         trades = self.client.get_trades(order["ticker"], math.floor(start.timestamp()), math.ceil(end.timestamp()))
         fills = _merge_fills(
             order.get("fills", []),
-            simulate_fills(trades, order["yes_price_cents"], order["contracts"], order["queue_ahead"], start, end),
+            simulate_fills(trades, order["yes_price_cents"], order["contracts"], order["queue_ahead"], start, end, order.get("book_side", "ask")),
             to_iso(now),
         )
         filled = round(sum(fill["count"] for fill in fills), 2)
@@ -104,7 +109,7 @@ class LiveBroker:
         try:
             response = self.client.create_post_only_order(
                 ticker=order["ticker"],
-                book_side="ask",  # selling YES is buying NO
+                book_side=order.get("book_side", "ask"),
                 yes_price_cents=order["yes_price_cents"],
                 count=order["contracts"],
                 client_order_id=order["client_order_id"],
