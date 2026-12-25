@@ -1,0 +1,8 @@
+Frozen 2026-12-24 before any October-December look at buying the map-one winner during map two.
+Market: KXCS2GAME BO3. Team = map-one winner. Watch from 10 to 40 minutes after PandaScore map-two start.
+Signal: first minute whose latest quote mid is in the band. One signal per match.
+Order: buy YES at bid+1, 10 min expiry, strict through-price fill, hold to settlement, zero maker fee.
+Primary: band 20-40, any spread, 60 s delay. Discovery +6.66 (1.89, 11.58), 360 signals.
+Secondary: band 20-60, spread >= 4, 60 s delay. Discovery +2.90 (0.38, 5.51), 727 signals.
+Two rules are tested, chosen from a scan of 123 cells and 7 band/spread choices.
+Pass: 97.5% day-clustered interval above zero for either rule.

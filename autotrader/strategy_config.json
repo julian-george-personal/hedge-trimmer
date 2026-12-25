@@ -35,6 +35,15 @@
       "min_volume_contracts": 10,
       "max_signal_age_seconds": 90,
       "order_lifetime_seconds": 600
+    },
+    "map_break_quotes": {
+      "mode": "live",
+      "bet_per_match_dollars": 1,
+      "min_spread_cents": 6,
+      "start_delay_seconds": 90,
+      "two_way_minutes": 6,
+      "quote_minutes": 10,
+      "max_result_age_seconds": 300
     }
   }
 }

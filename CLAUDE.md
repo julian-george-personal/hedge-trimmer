@@ -4,6 +4,8 @@
 
 For strategy searches and comparisons, follow the
 [ranked priorities and research workflow](strategies/README.md).
+Read [strategies tried](strategies/tried.md) first and add every idea tested
+to it afterwards.
 
 ## Running the app
 

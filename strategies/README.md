@@ -1,8 +1,21 @@
 # Strategy research
 
-This directory records trading hypotheses and the evidence needed to evaluate them. Use [template.md](template.md) for each candidate and keep a dated record of all variants examined, including failures. [cs2-map-one.md](cs2-map-one.md) records the current lead.
+This directory records trading hypotheses and the evidence needed to evaluate them. Use [template.md](template.md) for each candidate and keep a dated record of all variants examined, including failures. [cs2-map-one.md](cs2-map-one.md) records the current lead, [cs2-map-break-quotes.md](cs2-map-break-quotes.md) the newest live strategy and [valorant-map-one.md](valorant-map-one.md) the same rule on Valorant. [tried.md](tried.md) lists every strategy examined so far.
+
+## Strategy log
+
+Before a search, read [tried.md](tried.md) and skip anything rejected there
+unless its revisit condition is met. After a search, add every idea tested,
+including failures and variants abandoned early: the rule in a sentence, the
+period and sample, the result, the verdict, and what would justify looking
+again. Update the summary table and the status of existing entries. Save the
+search's scripts under `research/<date>/` so its numbers can be reproduced,
+and commit them with the log.
 
 ## Search priorities
+
+Research is limited to CS2 markets, where the trader has domain experience
+(decided 2026-12-24). Other esports are out of scope unless the user asks.
 
 When asked to find more strategies, use these priorities in descending order.
 They guide which ideas to pursue and how to rank them. Apply the research
@@ -26,7 +39,10 @@ workflow below to every candidate.
 4. **Validation on fresh data.** Record failed variants and any filters chosen
    after seeing results. Freeze the rule and success criteria before testing
    on untouched later data. If the search already used that period, collect
-   fresh paper trades. Label exploratory results clearly.
+   fresh paper trades. Label exploratory results clearly. For CS2, require
+   the edge to hold from October 2026 on: map-one losers
+   [stopped being overpriced](tried.md#map-one-losers-stopped-being-overpriced-in-october)
+   then, and earlier results mislead.
 
 Lead the comparison with consistency and trading frequency. Show winning
 trades over filled trades and profitable weeks over all complete weeks,

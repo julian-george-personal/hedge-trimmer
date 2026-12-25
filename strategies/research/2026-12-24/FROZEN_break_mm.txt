@@ -1,0 +1,9 @@
+Frozen 2026-12-24 before any October-December look at break market making.
+Market: KXCS2GAME BO3, map-one loser after map one; map-two winner after a 1-1 map two.
+From ceil((map_end+90)/60)*60 until the next map's start, each minute with spread >= 4c:
+post YES buy at bid+1 and YES sell at ask-1, one contract, cancelled after one minute, inventory within +-1.
+Fill only if the next minute trades strictly through our price. Leftovers held to settlement. Zero maker fee.
+Discovery per break: +3.08 (1.71, 4.46) net, +1.22 (0.83, 1.64) marked to mid at the end of the break.
+Pass: October-December net CI above zero, mark-to-mid CI above zero, and stale-quote variant positive.
+Known weakness before the test: requiring a trade 1c further through removes the mark-to-mid profit.
+This is the fifth rule family frozen or confirmed today.

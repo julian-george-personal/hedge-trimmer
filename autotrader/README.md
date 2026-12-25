@@ -31,6 +31,7 @@ their mode changes, and filled contracts are held to settlement.
 | Pre-match filters (default) | Unchanged: enters before the match, stop-loss / take-profit / settlement exits |
 | Fade map-one loser (BO3) | Below |
 | Favorite rebound | Below |
+| Two-way quotes between maps | Below |
 
 ### Favorite rebound
 
@@ -52,6 +53,33 @@ mode are available at `/api/favorite-rebound`.
 The historical research was exploratory. Paper fills are estimates; a positive
 historical replay does not establish live profitability.
 
+### Two-way quotes between maps
+
+Between maps one and two of a best-of-three, "over 2.5 maps", "map-one loser
+wins map two" and the reverse of "map-one winner wins map two" are the same
+bet. The strategy earns the spread on those three markets, treating them as
+one position. Evidence and risks are in the
+[research record](../strategies/cs2-map-break-quotes.md).
+
+1. Start 90 seconds after map one ends, rounded up to the minute.
+2. Each minute, in every book at least 6¢ wide, post a buy one cent above the
+   bid and a sell one cent below the ask. Orders are post-only and expire with
+   the minute.
+3. `bet_per_match_dollars` is the quote size and net position limit in
+   contracts, since a contract costs at most $1. $1 means one contract. Orders
+   that would add to a position are canceled as soon as a fill is seen. Orders
+   in several books can fill before that, so up to three contracts, and up to
+   $3 at $1 per match, can briefly be on one side.
+4. After `two_way_minutes`, only post orders that shrink the position.
+5. Stop after `quote_minutes`, or earlier if live data shows map two or goes
+   missing. Leftovers are held to settlement.
+
+The fixed stop exists because live data may not show a map's start while it is
+being played. A match another live strategy already reserved is skipped, which
+includes most matches where the map-one fade placed an order. One record per
+match holds the filled orders, and `/api/map-break-quotes` returns them.
+`TAPE#<event>` stores each book as it was quoted.
+
 ### Shared exposure and new strategies
 
 Live strategies reserve each match atomically before ordering. The first to
@@ -66,7 +94,8 @@ define its settings schema, and add a single entry in
 [the strategy registry](strategies/registry.py) and the config file. The registry
 provides the worker factory and dashboard label. The runner starts one worker
 per entry, including off strategies so they can manage existing positions.
-Use `SignalOrders` for post-only signal records and the shared order engine.
+Use `SignalOrders` for one post-only order per match and the shared order engine.
+Strategies that place many orders per match can follow `map_break_quotes/quotes.py`.
 Other live execution paths must reserve the match before submitting an order.
 
 ### Fade map-one loser
@@ -143,8 +172,8 @@ Fills are estimates, replayed from Kalshi's public trades:
 
 ## Storage
 
-Same DynamoDB table, no infrastructure change: `SIGNAL#map_one_fade` (one item
-per match), `GAP#map_one_fade` (missing data), `TAPE#<event>` (book and trades).
+Same DynamoDB table, no infrastructure change: `SIGNAL#<strategy>` (one item
+per match), `GAP#<strategy>` (missing data), `TAPE#<event>` (book and trades).
 
 ## Tests
 

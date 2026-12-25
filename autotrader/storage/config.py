@@ -85,3 +85,26 @@ class ReboundSettings(StrategySettings):
             raise ValueError("candle window exceeds Kalshi's two-market request limit")
         if min(self.order_lifetime_seconds, self.max_signal_age_seconds) < 1:
             raise ValueError("order lifetime and signal age must be at least one second")
+
+
+@dataclass(frozen=True, kw_only=True)
+class BreakQuoteSettings(StrategySettings):
+    min_spread_cents: float = 6
+    start_delay_seconds: float = 90
+    two_way_minutes: int = 6
+    quote_minutes: int = 10
+    max_result_age_seconds: float = 300
+
+    def __post_init__(self):
+        super().__post_init__()
+        if self.bet_per_match_dollars < 1:
+            raise ValueError("bet_per_match_dollars must cover one contract, which can cost up to $1")
+        if not 3 <= self.min_spread_cents < 100:
+            raise ValueError("min_spread_cents must be at least 3 and below 100")
+        if self.two_way_minutes > self.quote_minutes:
+            raise ValueError("two_way_minutes cannot exceed quote_minutes")
+
+    @property
+    def max_contracts(self) -> int:
+        """Quote size and net position limit: a contract never costs more than $1."""
+        return int(self.bet_per_match_dollars)

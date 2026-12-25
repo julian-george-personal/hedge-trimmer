@@ -24,7 +24,7 @@ UNCONFIRMED_AFTER_SECONDS = 120
 POLL_GAP_SECONDS = 30
 
 
-def _yes_settlement_value(market: dict) -> float | None:
+def yes_settlement_value(market: dict) -> float | None:
     """What one YES contract paid, once the market is finalized."""
     if market.get("status") != "finalized":
         return None
@@ -151,7 +151,7 @@ class OrderEngine:
 
     def _settle(self, order: dict) -> None:
         market = self.client.get_market(order["ticker"])
-        yes_value = _yes_settlement_value(market)
+        yes_value = yes_settlement_value(market)
         if yes_value is None:
             return
         order.update(

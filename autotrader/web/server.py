@@ -55,6 +55,9 @@ def build_handler(store: Store, config: dict[str, StrategySettings], username: s
                 self._send_json(200, {"selected": config["favorite_rebound"].enabled,
                                       "live": config["favorite_rebound"].armed,
                                       "signals": store.list_signals("favorite_rebound")})
+            elif parsed.path == "/api/map-break-quotes":
+                self._send_json(200, {"live": config["map_break_quotes"].armed,
+                                      "signals": store.list_signals("map_break_quotes")})
             elif parsed.path == "/api/positions":
                 self._send_json(200, store.list_positions())
             else:

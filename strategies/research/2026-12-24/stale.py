@@ -1,0 +1,13 @@
+import duckdb as db, pandas as pd, numpy as np
+db.execute("set threads=8")
+e=pd.read_parquet('events.parquet')
+w=e[e.won==1].copy()
+w['last_end']=w[[c for c in w.columns if c.endswith('end') and c.startswith('g')]].max(axis=1)
+print('close - mend (s)', (w.close-w.mend).describe().round(0).to_dict())
+print('close - last map end', (w.close-w.last_end).describe().round(0).to_dict())
+db.register('w',w[['ticker','event','mend','close','start']])
+r=db.sql("""select w.ticker,w.event,w.mend,w.close,q.t-w.mend as dt,q.b,q.a,q.v,q.h,q.l from w join 'quotes.parquet' q on q.ticker=w.ticker and q.t between w.mend-600 and w.mend+1800""").df()
+r['bucket']=(r.dt//60).astype(int)
+g=r.groupby('bucket').agg(n=('a','size'),ask_mean=('a','mean'),ask_med=('a','median'),ask_lt97=('a',lambda x:(x<97).mean()),ask_lt99=('a',lambda x:(x<99).mean()),vol=('v','sum'))
+print(g.loc[-5:20].round(2).to_string())
+r.to_parquet('stale_quotes.parquet')

@@ -3,7 +3,8 @@
 ## Strategy research
 
 See [strategy research](strategies/README.md) for the research process, a
-reusable template, and the current CS2 strategy lead.
+reusable template, the current CS2 strategy lead, and a
+[log of strategies already tried](strategies/tried.md).
 
 ## Data
 

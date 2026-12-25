@@ -1,0 +1,7 @@
+Frozen 2026-12-24 before any Oct-Dec look at this rule.
+Market: KXCS2GAME BO3, PandaScore map results matched to Kalshi.
+Trigger: map two ends with series 1-1. Team = map-two winner (the equalizer).
+Quote: candle close at ceil((map2_end+30)/60)*60; require 0<bid<ask<100, spread>=4.
+Order: sell YES (buy NO) at YES ask-1, expires 10 min, fill if a trade prints strictly above limit in (t, t+600]. Hold to settlement. Zero maker fee.
+Confirmation period: games starting 2026-10-01 .. 2026-12-24 (NY).
+Pass: net per signal > 0 AND day-clustered 95% CI lower bound > 0, AND net per signal > 0 at delay 90s.
