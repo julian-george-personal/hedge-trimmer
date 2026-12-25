@@ -41,6 +41,8 @@ def enter_position(
 
     order_id = None
     if config.armed:
+        if not store.claim_live_event(event_ticker, "prematch"):
+            return "skipped_live_match_claimed"
         order = _place_entry_order(kalshi_client, result, contracts, config.order_style)
         order_id = order.get("order_id")
         logger.info(

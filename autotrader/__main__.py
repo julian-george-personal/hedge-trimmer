@@ -6,6 +6,8 @@ import threading
 from autotrader.clients.kalshi import KalshiClient
 from autotrader.clients.pandascore import PandaScoreClient
 from autotrader.storage.state import Store
+from autotrader.strategies.favorite_rebound.strategy import FavoriteReboundStrategy
+from autotrader.strategies import STRATEGY_LABELS
 from autotrader.strategies.map_one_fade.feed import KalshiLiveDataFeed
 from autotrader.strategies.map_one_fade.strategy import MapOneFadeStrategy
 from autotrader.strategies.prematch import PrematchStrategy
@@ -47,6 +49,23 @@ def _map_fade_runner(env: dict[str, str], series_ticker: str, aws_region: str) -
     return Runner(store, [MapOneFadeStrategy(client, store, KalshiLiveDataFeed(client), series_ticker)])
 
 
+def _favorite_rebound_runner(env: dict[str, str], series_ticker: str, aws_region: str) -> Runner:
+    client = KalshiClient(env["KALSHI_KEY_ID"], env["KALSHI_PRIVATE_KEY_PEM"])
+    store = Store(env["DYNAMO_TABLE_NAME"], region_name=aws_region)
+    return Runner(store, [FavoriteReboundStrategy(client, store, series_ticker)])
+
+
+def _reserve_existing_live_events(store: Store) -> None:
+    """Protect positions created before match reservations were introduced."""
+    for position in store.list_positions():
+        if position.get("status") == "open" and not position.get("dry_run"):
+            store.claim_live_event(position["PK"].removeprefix("POSITION#"), "prematch")
+    for strategy in STRATEGY_LABELS:
+        for record in store.list_signals(strategy):
+            if record.get("mode") == "live" and record.get("status") in ("submitting", "resting", "holding", "unconfirmed"):
+                store.claim_live_event(record["event_ticker"], record["strategy"])
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     env = _require_env()
@@ -62,9 +81,11 @@ def main() -> None:
         series_ticker, aws_region, env["DYNAMO_TABLE_NAME"], port,
     )
 
+    _reserve_existing_live_events(Store(env["DYNAMO_TABLE_NAME"], region_name=aws_region))
     runners = {
         "autotrader-prematch": _prematch_runner(env, series_ticker, aws_region),
         "autotrader-map-fade": _map_fade_runner(env, series_ticker, aws_region),
+        "autotrader-favorite-rebound": _favorite_rebound_runner(env, series_ticker, aws_region),
     }
     for name, runner in runners.items():
         threading.Thread(target=runner.run, daemon=True, name=name).start()

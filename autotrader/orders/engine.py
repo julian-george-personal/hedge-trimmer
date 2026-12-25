@@ -1,4 +1,4 @@
-"""Lifecycle of one post-only, buy-NO, hold-to-settlement order, shared by any
+"""Lifecycle of one post-only, hold-to-settlement order, shared by any
 strategy. The record is saved before anything is sent, and every status change
 is a compare-and-set, so restarts and duplicate events can't place twice.
 
@@ -35,6 +35,8 @@ def _yes_settlement_value(market: dict) -> float | None:
 
 
 def net_pnl_dollars(order: dict, yes_value: float) -> float:
+    if order.get("book_side", "ask") == "bid":
+        return round(order["filled_count"] * (yes_value - order["yes_price_cents"] / 100) - order.get("fees_dollars", 0), 4)
     cost = (100 - order["yes_price_cents"]) / 100
     return round(order["filled_count"] * (1 - yes_value - cost) - order.get("fees_dollars", 0), 4)
 
@@ -50,6 +52,10 @@ class OrderEngine:
 
     def submit(self, order: dict, lifetime_seconds: float) -> None:
         """Takes a "pending" record carrying ticker, yes_price_cents, contracts and mode."""
+        if order["mode"] == "live" and not self.store.claim_live_event(order["event_ticker"], order["strategy"]):
+            order.update(status="missed", miss_reason="match_claimed_by_another_live_strategy")
+            self.store.save_signal(order, expected_status="pending")
+            return
         now = self.clock()
         order.update(
             status="submitting",

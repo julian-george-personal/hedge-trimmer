@@ -46,7 +46,8 @@ class TapeRecorder:
 
     def _book_change(self, order: dict) -> dict:
         book = parse_orderbook(self.client.get_orderbook(order["ticker"]))
-        key = (book.best_bid, book.best_ask, book.ask_depth_at(order["yes_price_cents"]))
+        depth = book.bid_depth_at if order.get("book_side", "ask") == "bid" else book.ask_depth_at
+        key = (book.best_bid, book.best_ask, depth(order["yes_price_cents"]))
         if self._last_book.get(order["event_ticker"]) == key:
             return {}
         self._last_book[order["event_ticker"]] = key

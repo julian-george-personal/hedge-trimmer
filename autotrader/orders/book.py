@@ -25,6 +25,9 @@ class Book:
     def ask_depth_at(self, price_cents: float) -> float:
         return self.yes_asks.get(price_cents, 0.0)
 
+    def bid_depth_at(self, price_cents: float) -> float:
+        return self.yes_bids.get(price_cents, 0.0)
+
     def top_levels(self, depth: int = 10) -> dict:
         return {
             "yes_bids": [[p, self.yes_bids[p]] for p in sorted(self.yes_bids, reverse=True)[:depth]],
