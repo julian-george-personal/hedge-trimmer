@@ -52,6 +52,10 @@ class OrderEngine:
 
     def submit(self, order: dict, lifetime_seconds: float) -> None:
         """Takes a "pending" record carrying ticker, yes_price_cents, contracts and mode."""
+        if order["mode"] == "live" and not self.store.claim_live_event(order["event_ticker"], order["strategy"]):
+            order.update(status="missed", miss_reason="match_claimed_by_another_live_strategy")
+            self.store.save_signal(order, expected_status="pending")
+            return
         now = self.clock()
         order.update(
             status="submitting",

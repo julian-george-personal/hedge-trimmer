@@ -5,8 +5,10 @@ Trades Kalshi CS2 match-winner markets. `strategies/` decides what to trade,
 
 ## Strategies
 
-Pick one under **Strategy** on the dashboard. Only the selected one opens real
-trades; existing positions and orders of both keep being managed. Map-one fade
+Choose any number under **Active strategies** on the dashboard. The global
+start and arm controls apply to every selected strategy; each post-only
+strategy also has its own live switch. Existing positions and orders keep
+being managed when a strategy is deselected. Map-one fade
 also paper trades in the background (on by default), whatever is selected and
 even while the trader is stopped. Each strategy runs on its own thread.
 
@@ -14,6 +16,45 @@ even while the trader is stopped. Each strategy runs on its own thread.
 |---|---|
 | Pre-match filters (default) | Unchanged: enters before the match, stop-loss / take-profit / settlement exits |
 | Fade map-one loser (BO3) | Below |
+| Favorite rebound | Below |
+
+### Favorite rebound
+
+For each CS2 match, inspect Kalshi's one-minute market candles from the
+scheduled start to three hours afterward. Select the first move of at least
+20 cents in either direction over the preceding five-minute candle window,
+with a current spread of 4–10 cents, prior spread of 1–10 cents, and at least
+10 contracts traded in that window. If that first move is downward and the
+current midpoint is still above 50 cents, bid one cent above the YES bid,
+post-only, for up to 10 minutes, then hold fills to settlement. If the first
+qualifying move was upward or the price was not a favorite, skip the match.
+
+Only completed candles are used. A signal more than 90 seconds old is missed,
+and the current order book must still satisfy the price, move and spread
+requirements. These live checks mean actual decisions can differ from the
+historical candle replay. Paper is the default; live requires selection,
+start, arm and its **Live when armed** setting. Signal records and the live
+switch status are available at `/api/favorite-rebound`.
+
+The historical research was exploratory. Paper fills are estimates; a positive
+historical replay does not establish live profitability.
+
+### Shared exposure and new strategies
+
+Live strategies reserve each match atomically before ordering. The first to
+reserve it wins; other live strategies skip that match. Reservations do not
+expire, protecting against uncertain order outcomes and netted positions.
+Existing open live positions are reserved on startup. Paper orders do not
+reserve matches. The bet size is shared and applies per match, not as an
+account-wide spending limit.
+
+To add a strategy, implement the `Strategy` protocol, give it a unique name,
+register its label, start it in its own `Runner`, and add any strategy-specific
+controls. Use the shared `OrderEngine` for post-only orders and maintain
+records under that strategy name. Other live execution paths must reserve the
+match using `Store.claim_live_event` before submitting an order. The global
+start and arm controls must gate real orders. Supply tests for signals, risk
+controls, order recovery and strategy interactions.
 
 ### Fade map-one loser
 
@@ -31,7 +72,7 @@ Results appear in the *Map-one fade* section; `/api/map-fade` returns net P&L
 per signal, fills, missed signals and missing data, grouped by match and by day
 (New York time). The logs carry a `watching:` line every 5 minutes.
 
-**Live.** Requires all of: the strategy selected, the trader started, **Map-one
+**Live.** Requires all of: the strategy active, the trader started, **Map-one
 fade orders = Live when armed**, and the armed switch. Read the limitations
 first. The armed switch is shared with pre-match and may already be on.
 

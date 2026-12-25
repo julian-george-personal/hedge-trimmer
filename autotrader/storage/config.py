@@ -20,6 +20,7 @@ DEFAULTS = {
     "strategy": "prematch",
     # None preserves the historical single-selection setting until changed.
     "active_strategies": None,
+    "favorite_rebound_live": False,
     # map_one_fade only. Paper trading runs even when the trader is stopped or
     # another strategy is selected, and places nothing on the exchange.
     "map_fade_collect_paper": True,
@@ -49,6 +50,7 @@ class TradingConfig:
     filters_updated_at: str | None
     strategy: str
     active_strategies: list[str] | None
+    favorite_rebound_live: bool
     map_fade_collect_paper: bool
     map_fade_live: bool
     map_fade_min_spread_cents: float
@@ -79,6 +81,7 @@ class TradingConfig:
             filters_updated_at=merged["filters_updated_at"],
             strategy=merged["strategy"],
             active_strategies=merged["active_strategies"],
+            favorite_rebound_live=bool(merged["favorite_rebound_live"]),
             map_fade_collect_paper=bool(merged["map_fade_collect_paper"]),
             map_fade_live=bool(merged["map_fade_live"]),
             map_fade_min_spread_cents=float(merged["map_fade_min_spread_cents"]),

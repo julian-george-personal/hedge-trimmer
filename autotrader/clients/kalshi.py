@@ -95,6 +95,14 @@ class KalshiClient:
     def get_event(self, event_ticker: str) -> dict:
         return self.get(f"/events/{event_ticker}")["event"]
 
+    def event_candlesticks(self, series_ticker: str, event_ticker: str, start: int, end: int) -> dict[str, list[dict]]:
+        data = self.get(f"/series/{series_ticker}/events/{event_ticker}/candlesticks", params={
+            "start_ts": start, "end_ts": end, "period_interval": 1,
+        })
+        if data.get("adjusted_end_ts", end) < end or len(data["market_tickers"]) != len(data["market_candlesticks"]):
+            raise ValueError("incomplete event candlesticks")
+        return dict(zip(data["market_tickers"], data["market_candlesticks"]))
+
     def get_series(self, series_ticker: str) -> dict:
         return self.get(f"/series/{series_ticker}")["series"]
 

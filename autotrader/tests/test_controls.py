@@ -24,6 +24,11 @@ class ControlsTest(StrategyTestCase):
         self.assertTrue(config.selects("map_one_fade"))
         self.assertEqual(self.updates(strategy_controls="present")["active_strategies"], [])
 
+    def test_live_match_claim_is_exclusive(self):
+        self.assertTrue(self.store.claim_live_event("match", "first"))
+        self.assertFalse(self.store.claim_live_event("match", "second"))
+        self.assertTrue(self.store.claim_live_event("another", "second"))
+
     def test_paper_collects_while_the_armed_trader_is_stopped(self):
         """The production setup: armed, stopped, pre-match selected."""
         self.config = self.config.with_updates(strategy="prematch", enabled=False, armed=True)

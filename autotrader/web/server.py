@@ -9,6 +9,7 @@ from autotrader.storage.state import Store
 from autotrader.strategies import STRATEGY_LABELS
 from autotrader.strategies.map_one_fade.report import build_report
 from autotrader.strategies.map_one_fade.strategy import MapOneFadeStrategy
+from autotrader.strategies.favorite_rebound.strategy import is_live_mode as rebound_is_live
 from autotrader.web.auth import is_authorized
 from autotrader.web.dashboard import render_dashboard
 
@@ -40,6 +41,7 @@ def _config_updates_from_fields(current, fields: dict) -> dict:
         "strategy",
         "map_fade_collect_paper",
         "map_fade_live",
+        "favorite_rebound_live",
         "map_fade_min_spread_cents",
         "map_fade_order_lifetime_seconds",
         "map_fade_signal_window_seconds",
@@ -101,6 +103,11 @@ def build_handler(store: Store, username: str, password: str) -> type[BaseHTTPRe
                 signals = store.list_signals(MapOneFadeStrategy.name)
                 report = build_report(signals, store.list_gaps(MapOneFadeStrategy.name))
                 self._send_json(200, {"report": report, "signals": signals})
+            elif parsed.path == "/api/favorite-rebound":
+                config = load_config(store)
+                self._send_json(200, {"selected": config.selects("favorite_rebound"),
+                                      "live": rebound_is_live(config),
+                                      "signals": store.list_signals("favorite_rebound")})
             elif parsed.path == "/api/positions":
                 self._send_json(200, store.list_positions())
             else:

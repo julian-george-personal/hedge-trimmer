@@ -91,6 +91,15 @@ class Store:
     def list_signals(self, strategy: str) -> list[dict]:
         return self._query_partition(f"SIGNAL#{strategy}")
 
+    def claim_live_event(self, event_ticker: str, strategy: str) -> bool:
+        """Reserve a match for one live strategy, including after a restart.
+
+        Claims deliberately never expire: an unknown order or held position must
+        not become invisible to another strategy before the match resolves.
+        """
+        item = {"PK": f"LIVE_EVENT#{event_ticker}", "SK": "CLAIM", "strategy": strategy}
+        return self._put_if(item, Attr("PK").not_exists())
+
     def record_gap(self, strategy: str, event_ticker: str, reason: str, observed_at: str) -> None:
         """Kept once per match and reason: the first time it was seen."""
         item = {"PK": f"GAP#{strategy}", "SK": f"{event_ticker}#{reason}", "event_ticker": event_ticker,

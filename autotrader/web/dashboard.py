@@ -117,12 +117,20 @@ _PAGE = """<!doctype html>
 </div>
 
 <h2>Filters</h2>
+<p><a href="/api/favorite-rebound">Favorite rebound signals (JSON)</a></p>
 <form method="post" action="/config">
   <div class="row">
     <div>
       <label>Active strategies</label>
       <input type="hidden" name="strategy_controls" value="present">
       {strategy_options}
+    </div>
+    <div>
+      <label>Favorite rebound orders</label>
+      <select name="favorite_rebound_live">
+        <option value="off" {favorite_rebound_paper_selected}>Paper</option>
+        <option value="on" {favorite_rebound_live_selected}>Live when armed</option>
+      </select>
     </div>
   </div>
   <div class="row">
@@ -559,6 +567,8 @@ def render_dashboard(
         map_fade_collect_on="selected" if config.map_fade_collect_paper else "",
         map_fade_collect_off="" if config.map_fade_collect_paper else "selected",
         map_fade_paper_selected="" if config.map_fade_live else "selected",
+        favorite_rebound_paper_selected="" if config.favorite_rebound_live else "selected",
+        favorite_rebound_live_selected="selected" if config.favorite_rebound_live else "",
         map_fade_live_selected="selected" if config.map_fade_live else "",
         map_fade_min_spread_cents=config.map_fade_min_spread_cents,
         map_fade_order_lifetime_seconds=config.map_fade_order_lifetime_seconds,
