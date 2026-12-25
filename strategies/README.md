@@ -12,6 +12,18 @@ again. Update the summary table and the status of existing entries. Save the
 search's scripts under `research/<date>/` so its numbers can be reproduced,
 and commit them with the log.
 
+## Reviewing live trades
+
+`python3 -m scripts.review_trades` prints live totals per strategy and flags
+trades that look wrong: the wrong map-one winner, a profit that doesn't match
+Kalshi's results, or an order that was never confirmed. Add
+`--match <team or event ticker>` to see every order sent in a match, whether it
+filled, the prices at the time and any errors. It only reads, and needs AWS access.
+
+Records, prices and logs have no expiry date. Two things are not saved: the
+time Kalshi corrects a map result (only that it was wrong), and prices while
+no strategy is watching a match.
+
 ## Search priorities
 
 Research is limited to CS2 markets, where the trader has domain experience

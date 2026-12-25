@@ -143,6 +143,11 @@ still have made +1.85¢ (0.28 to 3.22) with the original stop. The position
 would have reached two contracts in 22 of 751 matches and three in one. The
 worst match in any period lost $1.50.
 
+**Wrong map results.** On the first day Kalshi's live data named the wrong
+map-one winner for one match, then corrected it. That is 1 of the 77 matches
+checked. The user chose on 2026-12-25 to leave this unhandled because it is
+rare. `python3 -m scripts.review_trades` flags each case.
+
 ## Next step
 
 Judge it after 200 traded matches. Keep it if net profit per match has a 95%
