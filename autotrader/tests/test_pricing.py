@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import unittest
 from unittest import mock
 
@@ -70,18 +72,14 @@ class PostOnlyTest(StrategyTestCase):
         self.tick()
         self.assertEqual(self.record()["miss_reason"], "post_only_would_cross")
 
-    def test_paper_is_the_default_even_when_armed(self):
-        for changes in ({}, {"armed": True}, {"map_fade_live": True}):
-            with self.subTest(changes):
-                self.setUp()
-                self.config = self.config.with_updates(**changes)
-                self.finish_map_one()
-                self.tick()
-                self.assertEqual(self.record()["mode"], "paper")
-                self.assertEqual(self.client.create_calls, [])
+    def test_paper_mode_never_sends_an_order(self):
+        self.finish_map_one()
+        self.tick()
+        self.assertEqual(self.record()["mode"], "paper")
+        self.assertEqual(self.client.create_calls, [])
 
     def _arm(self):
-        return self.config.with_updates(armed=True, map_fade_live=True)
+        return replace(self.config, mode="live")
 
 
 class StaleQuoteTest(StrategyTestCase):
@@ -115,7 +113,10 @@ class StaleQuoteTest(StrategyTestCase):
         self.assertEqual(self.record()["miss_reason"], "result_received_too_late")
 
     def test_stopped_trader_records_the_miss(self):
-        self.config = self.config.with_updates(enabled=False, map_fade_collect_paper=False)
+        self.client.markets[TICKER_B]["status"] = "inactive"
         self.finish_map_one()
         self.tick()
+        self.assertEqual(self.record()["status"], "pending")
+        self.config = replace(self.config, mode="off")
+        self.strategy.manage(self.config)
         self.assertEqual(self.record()["miss_reason"], "trader_stopped_or_disarmed")

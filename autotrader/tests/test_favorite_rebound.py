@@ -1,9 +1,12 @@
+from dataclasses import replace
+
 import unittest
 
+from autotrader.storage.config import ReboundSettings
 from autotrader.__main__ import _reserve_existing_live_events
 from autotrader.strategies.favorite_rebound.signal import first_signal, scheduled_start
 from autotrader.strategies.favorite_rebound.strategy import FavoriteReboundStrategy
-from autotrader.tests.fakes import Clock, FakeKalshi, book, configure, make_store
+from autotrader.tests.fakes import Clock, FakeKalshi, book, make_store
 
 EVENT = "KXCS2GAME-26DEC191300AAABBB"
 A, B = EVENT + "-AAA", EVENT + "-BBB"
@@ -15,20 +18,22 @@ def candle(at, bid, ask, volume=10):
 
 
 class FavoriteSignalTest(unittest.TestCase):
+    config = ReboundSettings(mode="paper", bet_per_match_dollars=1)
+
     def test_first_event_can_disqualify_later_drop(self):
         t = scheduled_start(EVENT)
         rising = [candle(t - 300, 30, 34), candle(t, 55, 59)]
         falling = [candle(t - 300, 90, 94), candle(t, 65, 69)]
-        first = first_signal({A: falling, B: rising}, t, t)
+        first = first_signal({A: falling, B: rising}, t, t, self.config)
         self.assertEqual(first.ticker, B)
-        self.assertFalse(first.eligible)
+        self.assertFalse(first.eligible(self.config))
 
     def test_spread_volume_window_and_favorite_filter(self):
         t = scheduled_start(EVENT)
-        self.assertTrue(first_signal({A: [candle(t - 300, 90, 94), candle(t, 65, 69)]}, t, t).eligible)
-        self.assertIsNone(first_signal({A: [candle(t - 300, 90, 94, 0), candle(t, 65, 69, 9)]}, t, t))
-        self.assertIsNone(first_signal({A: [candle(t - 301, 90, 94), candle(t, 65, 69)]}, t, t))
-        self.assertFalse(first_signal({A: [candle(t - 300, 70, 74), candle(t, 45, 49)]}, t, t).eligible)
+        self.assertTrue(first_signal({A: [candle(t - 300, 90, 94), candle(t, 65, 69)]}, t, t, self.config).eligible(self.config))
+        self.assertIsNone(first_signal({A: [candle(t - 300, 90, 94, 0), candle(t, 65, 69, 9)]}, t, t, self.config))
+        self.assertIsNone(first_signal({A: [candle(t - 301, 90, 94), candle(t, 65, 69)]}, t, t, self.config))
+        self.assertFalse(first_signal({A: [candle(t - 300, 70, 74), candle(t, 45, 49)]}, t, t, self.config).eligible(self.config))
 
 
 class FavoriteStrategyTest(unittest.TestCase):
@@ -41,8 +46,7 @@ class FavoriteStrategyTest(unittest.TestCase):
         self.client.books = {A: book(65, 69), B: book(30, 34)}
         t = int(self.clock().timestamp())
         self.client.event_candlesticks = lambda *args: {A: [candle(t - 300, 90, 94), candle(t, 65, 69)], B: []}
-        self.config = configure(self.store, enabled=True, armed=True, favorite_rebound_live=True,
-                                active_strategies=["map_one_fade", "favorite_rebound"], bet_per_match_dollars=1)
+        self.config = ReboundSettings(mode="live", bet_per_match_dollars=1)
         self.strategy = FavoriteReboundStrategy(self.client, self.store, "KXCS2GAME", self.clock)
 
     def record(self):
@@ -81,7 +85,7 @@ class FavoriteStrategyTest(unittest.TestCase):
 
     def test_stop_cancels_live_resting_order(self):
         self.tick()
-        self.config = self.config.with_updates(enabled=False)
+        self.config = replace(self.config, mode="off")
         self.clock.advance(3)
         self.strategy.manage(self.config)
         self.assertEqual(len(self.client.cancel_calls), 1)
@@ -101,7 +105,7 @@ class FavoriteStrategyTest(unittest.TestCase):
         self.assertAlmostEqual(self.record()["pnl_dollars"], 0.34)
 
     def test_paper_flag_never_places_real_order(self):
-        self.config = self.config.with_updates(favorite_rebound_live=False)
+        self.config = replace(self.config, mode="paper")
         self.tick()
         self.assertEqual((self.record()["mode"], self.record()["status"]), ("paper", "resting"))
         self.assertEqual(self.client.create_calls, [])

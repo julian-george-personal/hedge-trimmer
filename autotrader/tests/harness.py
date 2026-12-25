@@ -1,9 +1,10 @@
 import unittest
 
+from autotrader.storage.config import MapFadeSettings
 from autotrader.orders.timeutil import to_iso
 from autotrader.strategies.map_one_fade.feed import KalshiLiveDataFeed
 from autotrader.strategies.map_one_fade.strategy import MapOneFadeStrategy
-from autotrader.tests.fakes import EVENT, Clock, FakeKalshi, configure, live_data, make_store
+from autotrader.tests.fakes import EVENT, Clock, FakeKalshi, live_data, make_store
 
 
 class StrategyTestCase(unittest.TestCase):
@@ -11,7 +12,7 @@ class StrategyTestCase(unittest.TestCase):
         self.clock = Clock()
         self.client = FakeKalshi(self.clock)
         self.store = make_store()
-        self.config = configure(self.store, strategy="map_one_fade", enabled=True)
+        self.config = MapFadeSettings(mode="paper", bet_per_match_dollars=5)
         self.strategy = self.new_strategy()
 
     def new_strategy(self):

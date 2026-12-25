@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import requests
 
 from autotrader.orders.fees import maker_fee_dollars
@@ -57,7 +59,7 @@ class PaperFillTest(StrategyTestCase):
 
     def test_stopping_cancels_the_resting_order(self):
         self.place()
-        self.config = self.config.with_updates(enabled=False, map_fade_collect_paper=False)
+        self.config = replace(self.config, mode="off")
         self.tick()
         self.tick(30)
         self.assertEqual(self.record()["cancel_reason"], "trader_stopped_or_disarmed")
@@ -111,7 +113,7 @@ class SettlementTest(StrategyTestCase):
 
 class DuplicateAndRestartTest(StrategyTestCase):
     def arm(self):
-        self.config = self.config.with_updates(armed=True, map_fade_live=True)
+        self.config = replace(self.config, mode="live")
 
     def test_repeated_results_place_one_order(self):
         self.arm()
@@ -170,7 +172,7 @@ class DuplicateAndRestartTest(StrategyTestCase):
         self.client.orders["order-1"].update(fill_count_fp="4.00")
         self.client.fills = [{"order_id": "order-1", "fill_id": "f1", "count_fp": "4.00"}]
         self.tick()
-        self.config = self.config.with_updates(armed=False)
+        self.config = replace(self.config, mode="paper")
         self.tick()
         self.assertEqual(self.client.cancel_calls, [("order-1", TICKER_B)])
         self.assertEqual((self.record()["status"], self.record()["filled_count"]), ("holding", 4))
@@ -183,7 +185,7 @@ class DuplicateAndRestartTest(StrategyTestCase):
         self.strategy = self.new_strategy()
         self.clock.advance(5)
         self.client.trade(50, 3)
-        with self.assertLogs("autotrader.map_one_fade", "ERROR"):
+        with self.assertLogs("autotrader.orders.signals", "ERROR"):
             self.strategy.manage(self.config)
         healthy = [r for r in self.store.list_signals("map_one_fade") if r["event_ticker"] != "AAA-BROKEN"]
         self.assertEqual(healthy[0]["filled_count"], 3)

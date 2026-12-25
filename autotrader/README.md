@@ -5,12 +5,26 @@ Trades Kalshi CS2 match-winner markets. `strategies/` decides what to trade,
 
 ## Strategies
 
-Choose any number under **Active strategies** on the dashboard. The global
-start and arm controls apply to every selected strategy; each post-only
-strategy also has its own live switch. Existing positions and orders keep
-being managed when a strategy is deselected. Map-one fade
-also paper trades in the background (on by default), whatever is selected and
-even while the trader is stopped. Each strategy runs on its own thread.
+The dashboard shows active strategies and bet history. It opens on live bets.
+Use **Paper bets** to see simulated orders and prematch dry runs.
+
+### Change trading settings
+
+Edit [strategy_config.json](strategy_config.json) and merge the change into
+`main`. Each strategy has its own mode (`off`, `paper`, or `live`), dollar
+budget per match, and signal settings. Pull requests validate the config and
+run unit tests. A successful main build deploys the config with the application,
+and each worker reads it on startup. Mode changes take effect as the new
+deployment replaces the old workers.
+
+```sh
+python -m autotrader.configuration
+python -m unittest discover -s autotrader -t .
+```
+
+Set a strategy to `off` to stop new entries. The order manager still reconciles
+existing orders and positions. Resting post-only orders are canceled when
+their mode changes, and filled contracts are held to settlement.
 
 | Strategy | Behaviour |
 |---|---|
@@ -32,9 +46,8 @@ qualifying move was upward or the price was not a favorite, skip the match.
 Only completed candles are used. A signal more than 90 seconds old is missed,
 and the current order book must still satisfy the price, move and spread
 requirements. These live checks mean actual decisions can differ from the
-historical candle replay. Paper is the default; live requires selection,
-start, arm and its **Live when armed** setting. Signal records and the live
-switch status are available at `/api/favorite-rebound`.
+historical candle replay. Set its mode in the repo config. Signal records and the live
+mode are available at `/api/favorite-rebound`.
 
 The historical research was exploratory. Paper fills are estimates; a positive
 historical replay does not establish live profitability.
@@ -48,13 +61,13 @@ Existing open live positions are reserved on startup. Paper orders do not
 reserve matches. The bet size is shared and applies per match, not as an
 account-wide spending limit.
 
-To add a strategy, implement the `Strategy` protocol, give it a unique name,
-register its label, start it in its own `Runner`, and add any strategy-specific
-controls. Use the shared `OrderEngine` for post-only orders and maintain
-records under that strategy name. Other live execution paths must reserve the
-match using `Store.claim_live_event` before submitting an order. The global
-start and arm controls must gate real orders. Supply tests for signals, risk
-controls, order recovery and strategy interactions.
+To add a strategy with new decision logic, implement the `Strategy` protocol,
+define its settings schema, and add a single entry in
+[the strategy registry](strategies/registry.py) and the config file. The registry
+provides the worker factory and dashboard label. The runner starts one worker
+per entry, including off strategies so they can manage existing positions.
+Use `SignalOrders` for post-only signal records and the shared order engine.
+Other live execution paths must reserve the match before submitting an order.
 
 ### Fade map-one loser
 
@@ -65,28 +78,11 @@ controls, order recovery and strategy interactions.
 3. One attempt per match. The order expires after 10 minutes. Filled contracts,
    including partial fills, are held to settlement. No stop-loss or take-profit.
 
-## Operating it
-
-**Paper (default).** Nothing to set up: **Background paper trading** is on.
-Results appear in the *Map-one fade* section; `/api/map-fade` returns net P&L
-per signal, fills, missed signals and missing data, grouped by match and by day
-(New York time). The logs carry a `watching:` line every 5 minutes.
-
-**Live.** Requires all of: the strategy active, the trader started, **Map-one
-fade orders = Live when armed**, and the armed switch. Read the limitations
-first. The armed switch is shared with pre-match and may already be on.
-
-**Stop.** Turning background paper trading off, with the trader stopped, cancels
-resting paper orders. Stopping or disarming cancels resting live ones. Filled
-contracts stay held.
-
-| Setting | Default | Meaning |
-|---|---|---|
-| Bet per match | $5 | Contracts = bet ÷ NO price, rounded down (shared with pre-match) |
-| Min spread | 4¢ | |
-| Order lifetime | 600 s | Set as the exchange expiry and also canceled by us |
-| Signal window | 60 s | How long after receiving a result a narrow spread, stale quote, etc. is retried |
-| Max result age | 300 s | Results received later than this after map end are recorded as missed |
+Map-one fade's `signal_window_seconds` controls how long it retries entry
+after receiving a map result. `max_result_age_seconds` caps the time since map
+end, and `order_lifetime_seconds` sets the order's exchange expiration. The
+map-one JSON report at `/api/map-fade` includes fills and net P&L grouped by
+match and by day.
 
 ## Result source
 
@@ -121,7 +117,7 @@ Fills are estimates, replayed from Kalshi's public trades:
 
 - The order joins behind all size offered at its price in a book read just after
   placement, and becomes eligible 1 s later.
-- Only takers buying YES fill it. Trades at our price consume the queue first; a
+- Only takers on the opposite side fill the order. Trades at our price consume the queue first. A
   trade through our price fills us up to that trade's size. Block trades are
   ignored. Cancellations ahead of us are not credited.
 - Our order never affects the market, so a real order could behave differently.
@@ -162,4 +158,4 @@ python -m unittest discover -s autotrader -t .
 
 Pushing changes under `autotrader/` to `main` builds and pushes the image
 (`.github/workflows/autotrader-docker-image.yml`), and App Runner deploys it
-automatically. Deploying starts paper collection; it changes no real trading.
+automatically. The new image uses the strategy modes and sizes in the merged config.

@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 from autotrader.orders.book import Book
+from autotrader.orders.market import is_on_grid
 
 SERIES_LENGTH = 3
 
@@ -101,15 +102,6 @@ class Quote:
     problem: str | None = None
 
 
-def _is_on_grid(price_cents: int, price_ranges: list[dict]) -> bool:
-    for band in price_ranges:
-        start, end, step = (round(float(band[key]) * 10_000) for key in ("start", "end", "step"))
-        price = price_cents * 100
-        if start <= price <= end and (price - start) % step == 0:
-            return True
-    return False
-
-
 def price_order(book: Book, price_ranges: list[dict], min_spread_cents: float) -> Quote:
     """Buy NO one cent inside the YES ask, i.e. offer YES at ask - 1."""
     bid, ask = book.best_bid, book.best_ask
@@ -120,6 +112,6 @@ def price_order(book: Book, price_ranges: list[dict], min_spread_cents: float) -
     price = round(ask - 1, 4)
     if price <= bid:
         return Quote(problem="order_would_cross")
-    if price != int(price) or not _is_on_grid(int(price), price_ranges):
+    if price != int(price) or not is_on_grid(int(price), price_ranges):
         return Quote(problem="price_not_on_market_grid")
     return Quote(yes_price_cents=int(price))

@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 
 from autotrader.clients.kalshi import KalshiClient
-from autotrader.storage.config import TradingConfig
+from autotrader.storage.config import PrematchSettings
 from autotrader.storage.state import Store
 from autotrader.trading.filters import FilterResult
 
@@ -29,7 +29,7 @@ def _place_entry_order(kalshi_client: KalshiClient, result: FilterResult, contra
 
 
 def enter_position(
-    kalshi_client: KalshiClient, store: Store, event_ticker: str, result: FilterResult, config: TradingConfig
+    kalshi_client: KalshiClient, store: Store, event_ticker: str, result: FilterResult, config: PrematchSettings
 ) -> str:
     """Returns "entered" or "skipped_too_small" so the caller can record why
     a "passed" decision didn't produce a position — an unhandled exception

@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 
 from autotrader.clients.kalshi import KalshiClient
 from autotrader.clients.pandascore import PandaScoreClient
-from autotrader.storage.config import TradingConfig
+from autotrader.storage.config import PrematchSettings
 from autotrader.storage.state import Store
 from autotrader.trading.execution import enter_position
 from autotrader.trading.market_scan import MarketScanResult, scan_markets
@@ -32,17 +32,17 @@ class PrematchStrategy:
         self.store = store
         self.series_ticker = series_ticker
 
-    def wants_entries(self, config: TradingConfig) -> bool:
-        return config.selects(self.name)
+    def wants_entries(self, config: PrematchSettings) -> bool:
+        return config.enabled
 
-    def discover(self, config: TradingConfig, run_scan: bool) -> None:
+    def discover(self, config: PrematchSettings, run_scan: bool) -> None:
         if run_scan:
             self._scan_and_act(config)
 
-    def manage(self, config: TradingConfig) -> None:
+    def manage(self, config: PrematchSettings) -> None:
         check_open_positions(self.kalshi_client, self.store, config)
 
-    def _act_on(self, result: MarketScanResult, config: TradingConfig) -> tuple[str, str | None]:
+    def _act_on(self, result: MarketScanResult, config: PrematchSettings) -> tuple[str, str | None]:
         """Attempts to enter a "passed" decision and reports what happened,
         rather than letting an order-placement failure propagate — a bare
         exception here would abort _record_decisions partway through a tick,
@@ -54,7 +54,7 @@ class PrematchStrategy:
             logger.exception("error entering position for %s", result.event_ticker)
             return "order_failed", str(exc)[:300]
 
-    def _record_decisions(self, results: list[MarketScanResult], scanned_at: str, config: TradingConfig) -> list[MarketScanResult]:
+    def _record_decisions(self, results: list[MarketScanResult], scanned_at: str, config: PrematchSettings) -> list[MarketScanResult]:
         decisions = [r for r in results if r.status in _DECISION_STATUSES]
         for result in decisions:
             item = result.to_item(scanned_at)
@@ -70,7 +70,7 @@ class PrematchStrategy:
             self.store.put_market_scan(result.event_ticker, scanned_at, item)
         return decisions
 
-    def _scan_and_act(self, config: TradingConfig) -> None:
+    def _scan_and_act(self, config: PrematchSettings) -> None:
         scanned_at = datetime.now(timezone.utc).isoformat()
         results = scan_markets(self.kalshi_client, self.pandascore_client, self.store, self.series_ticker, config)
         decisions = self._record_decisions(results, scanned_at, config)

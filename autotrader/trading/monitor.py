@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 
 from autotrader.clients.kalshi import KalshiClient
-from autotrader.storage.config import TradingConfig
+from autotrader.storage.config import PrematchSettings
 from autotrader.storage.state import Store
 from autotrader.trading.filters import exit_quote_price_dollars
 
@@ -16,7 +16,7 @@ def _exit_limit_price_cents(bid_dollars: float) -> int:
     return max(1, min(99, round(bid_dollars * 100) - SLIPPAGE_CENTS))
 
 
-def _exit_reason(entry_price: float, current_price: float, config: TradingConfig) -> str | None:
+def _exit_reason(entry_price: float, current_price: float, config: PrematchSettings) -> str | None:
     """stop_loss_percent/take_profit_percent are both expressed as % of the
     entry price: a take-profit of 125 means "exit once price reaches 225% of
     entry" (a +125% gain), a stop-loss of 40 means "exit once price falls to
@@ -85,7 +85,7 @@ def _close_settled_position(store: Store, event_ticker: str, position: dict, mar
     _record_close(store, event_ticker, position, settlement_price, "settled", None)
 
 
-def check_open_positions(kalshi_client: KalshiClient, store: Store, config: TradingConfig) -> None:
+def check_open_positions(kalshi_client: KalshiClient, store: Store, config: PrematchSettings) -> None:
     """Runs on every loop tick regardless of `enabled` — stopping the trader
     only pauses new entries, it never abandons a position already at risk."""
     for position in store.list_open_positions():
